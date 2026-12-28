@@ -123,21 +123,36 @@ class _LibraryScreenState extends State<LibraryScreen>
             },
           ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          indicatorColor: palette.accentGold,
-          labelColor: palette.accentGold,
-          unselectedLabelColor: palette.textSecondary,
-          labelStyle:
-              GoogleFonts.cinzel(fontWeight: FontWeight.bold, fontSize: 13),
-          tabs: const [
-            Tab(text: 'Scriptures'),
-            Tab(text: 'चार वेद (Vedas)'),
-            Tab(text: 'अष्टादश पुराण'),
-            Tab(text: 'Stotras & Aartis'),
-            Tab(text: 'Traditions'),
-          ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(50),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: GlassCard(
+              borderRadius: 999,
+              padding: const EdgeInsets.all(4),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                dividerColor: Colors.transparent,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: liquidTabIndicator(palette),
+                labelColor: palette.accentGold,
+                unselectedLabelColor: palette.textSecondary,
+                labelStyle: GoogleFonts.cinzel(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                ),
+                tabs: const [
+                  Tab(height: 34, text: 'Scriptures'),
+                  Tab(height: 34, text: 'चार वेद (Vedas)'),
+                  Tab(height: 34, text: 'अष्टादश पुराण'),
+                  Tab(height: 34, text: 'Stotras & Aartis'),
+                  Tab(height: 34, text: 'Traditions'),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
       body: Column(

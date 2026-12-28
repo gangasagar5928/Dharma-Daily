@@ -532,15 +532,27 @@ class _DriveLibraryScreenState extends State<DriveLibraryScreen>
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: const Text('SACRED PDF VAULT'),
-          bottom: TabBar(
-            controller: _tabController,
-            labelColor: palette.accentGold,
-            unselectedLabelColor: palette.textSecondary,
-            indicatorColor: palette.accentGold,
-            tabs: const [
-              Tab(text: 'वेद (Vedas)'),
-              Tab(text: 'पुराण (Puranas)'),
-            ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(50),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: GlassCard(
+                borderRadius: 999,
+                padding: const EdgeInsets.all(4),
+                child: TabBar(
+                  controller: _tabController,
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicator: liquidTabIndicator(palette),
+                  labelColor: palette.accentGold,
+                  unselectedLabelColor: palette.textSecondary,
+                  tabs: const [
+                    Tab(height: 34, text: 'वेद (Vedas)'),
+                    Tab(height: 34, text: 'पुराण (Puranas)'),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         body: !_isLoaded

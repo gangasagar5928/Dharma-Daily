@@ -88,42 +88,48 @@ class _GlassSheetShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppTheme.glassPalette(context);
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-        child: Container(
-          height: MediaQuery.of(context).size.height * heightFactor,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                palette.backgroundGradient[1].withValues(
-                  alpha: palette.isDark ? 0.90 : 0.92,
-                ),
-                palette.backgroundGradient.first.withValues(
-                  alpha: palette.isDark ? 0.95 : 0.96,
-                ),
-              ],
-            ),
-            border: Border(
-              top: BorderSide(color: palette.glassBorder, width: 1.4),
-            ),
-          ),
-          child: Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(top: 12, bottom: 6),
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: palette.textSecondary.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(2),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      child: RepaintBoundary(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: Container(
+            height: MediaQuery.of(context).size.height * heightFactor,
+            decoration: BoxDecoration(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(32)),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  palette.lensBase.withValues(
+                    alpha: palette.isDark ? 0.88 : 0.92,
+                  ),
+                  palette.backgroundGradient.first.withValues(
+                    alpha: palette.isDark ? 0.95 : 0.96,
+                  ),
+                ],
+              ),
+              border: Border(
+                top: BorderSide(
+                  color: palette.specularHighlight.withValues(alpha: 0.72),
+                  width: 1.5,
                 ),
               ),
-              Expanded(child: child),
-            ],
+            ),
+            child: Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 12, bottom: 6),
+                  width: 48,
+                  height: 4.5,
+                  decoration: BoxDecoration(
+                    color: palette.specularHighlight.withValues(alpha: 0.50),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                Expanded(child: child),
+              ],
+            ),
           ),
         ),
       ),

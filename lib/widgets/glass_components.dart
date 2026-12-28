@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,7 +16,7 @@ class GlassNavItem {
   });
 }
 
-/// Static RepaintBoundary celestial frost backdrop (zero scroll/GPU flicker).
+/// Static RepaintBoundary Liquid Glass caustic backdrop (zero scroll/GPU flicker).
 class CelestialBackdrop extends StatelessWidget {
   final Widget child;
   final bool animate;
@@ -49,7 +50,7 @@ class CelestialBackdrop extends StatelessWidget {
               CustomPaint(
                 isComplex: true,
                 willChange: false,
-                painter: _AuroraOrbPainter(palette: palette),
+                painter: _LiquidCausticPainter(palette: palette),
               ),
             ],
           ),
@@ -60,10 +61,10 @@ class CelestialBackdrop extends StatelessWidget {
   }
 }
 
-class _AuroraOrbPainter extends CustomPainter {
+class _LiquidCausticPainter extends CustomPainter {
   final GlassPalette palette;
 
-  const _AuroraOrbPainter({required this.palette});
+  const _LiquidCausticPainter({required this.palette});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -76,29 +77,158 @@ class _AuroraOrbPainter extends CustomPainter {
     }
 
     drawOrb(
-      Offset(size.width * 0.18, size.height * 0.14),
-      size.width * 0.60,
+      Offset(size.width * 0.16, size.height * 0.12),
+      size.width * 0.62,
       palette.orbPrimary,
     );
     drawOrb(
-      Offset(size.width * 0.86, size.height * 0.36),
-      size.width * 0.64,
+      Offset(size.width * 0.88, size.height * 0.34),
+      size.width * 0.68,
       palette.orbSecondary,
     );
     drawOrb(
-      Offset(size.width * 0.32, size.height * 0.86),
-      size.width * 0.56,
+      Offset(size.width * 0.30, size.height * 0.86),
+      size.width * 0.60,
       palette.orbTertiary,
     );
+
+    // Subtle liquid refraction caustic ribbon sweeping across background depth
+    final ribbonRect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final ribbonPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.22
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 42)
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          palette.accentGold.withValues(alpha: palette.isDark ? 0.09 : 0.12),
+          palette.orbSecondary.withValues(alpha: palette.isDark ? 0.10 : 0.09),
+          Colors.transparent,
+        ],
+      ).createShader(ribbonRect);
+
+    final path = Path()
+      ..moveTo(-size.width * 0.1, size.height * 0.28)
+      ..quadraticBezierTo(
+        size.width * 0.45,
+        size.height * 0.14,
+        size.width * 1.1,
+        size.height * 0.48,
+      );
+    canvas.drawPath(path, ribbonPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _AuroraOrbPainter oldDelegate) =>
+  bool shouldRepaint(covariant _LiquidCausticPainter oldDelegate) =>
       oldDelegate.palette.isDark != palette.isDark;
 }
 
-/// Frosted glass panel. Uses flicker-free translucent glass layers in scrollable
-/// lists by default, and optional GPU BackdropFilter blur for stationary chrome.
+/// Optical Fresnel specular rim + upper crystalline dome sheen for Liquid Glass.
+class _LiquidSpecularPainter extends CustomPainter {
+  final double borderRadius;
+  final GlassPalette palette;
+  final Color? tintColor;
+  final Color? overrideBorderColor;
+
+  const _LiquidSpecularPainter({
+    required this.borderRadius,
+    required this.palette,
+    this.tintColor,
+    this.overrideBorderColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final maxR = math.min(size.width, size.height) / 2.0;
+    final r = math.min(borderRadius, maxR);
+    final rect = Offset.zero & size;
+    final outer =
+        RRect.fromRectAndRadius(rect.deflate(0.7), Radius.circular(r));
+
+    // 1. Directional specular rim lighting (crystalline top-left -> subtle mid -> warm bottom-right)
+    final edgeHighlight = overrideBorderColor != null
+        ? Color.lerp(overrideBorderColor!, palette.specularHighlight, 0.55)!
+        : palette.specularHighlight;
+    final edgeWarm = tintColor != null
+        ? Color.lerp(tintColor!, palette.specularHighlight, 0.35)!
+            .withValues(alpha: palette.isDark ? 0.55 : 0.72)
+        : palette.glassBorder;
+
+    final rimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.25
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0.0, 0.36, 0.68, 1.0],
+        colors: [
+          edgeHighlight,
+          palette.specularEdgeDim,
+          palette.specularEdgeDim.withValues(alpha: 0.14),
+          edgeWarm,
+        ],
+      ).createShader(rect);
+
+    canvas.drawRRect(outer, rimPaint);
+
+    // 2. Subtle internal liquid sheen gradient concentrated along the upper lens curve
+    canvas.save();
+    canvas.clipRRect(outer);
+    final sheenHeight = math.min(size.height * 0.44, 48.0);
+    final sheenRect = Rect.fromLTWH(0, 0, size.width, sheenHeight);
+    final sheenPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          palette.innerSheen,
+          palette.innerSheen.withValues(alpha: 0.0),
+        ],
+      ).createShader(sheenRect);
+    canvas.drawRect(sheenRect, sheenPaint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _LiquidSpecularPainter oldDelegate) =>
+      oldDelegate.borderRadius != borderRadius ||
+      oldDelegate.palette.isDark != palette.isDark ||
+      oldDelegate.tintColor != tintColor ||
+      oldDelegate.overrideBorderColor != overrideBorderColor;
+}
+
+/// Shared Liquid Glass capsule indicator decoration for segmented TabBars.
+BoxDecoration liquidTabIndicator(GlassPalette palette) {
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(999),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        palette.accentSaffron.withValues(alpha: palette.isDark ? 0.38 : 0.24),
+        palette.accentGold.withValues(alpha: palette.isDark ? 0.22 : 0.14),
+      ],
+    ),
+    border: Border.all(
+      color: palette.specularHighlight.withValues(alpha: 0.48),
+      width: 1.1,
+    ),
+    boxShadow: [
+      BoxShadow(
+        color: palette.accentSaffron
+            .withValues(alpha: palette.isDark ? 0.22 : 0.12),
+        blurRadius: 12,
+        offset: const Offset(0, 3),
+      ),
+    ],
+  );
+}
+
+/// Liquid Glass panel with directional specular Fresnel rim and inner dome sheen.
+/// Uses flicker-free translucent lensing inside scrollable lists by default, and
+/// GPU BackdropFilter refraction when `useBlur` is enabled on stationary chrome.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -115,8 +245,8 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 22,
-    this.blurSigma = 18,
+    this.borderRadius = 26,
+    this.blurSigma = 22,
     this.useBlur = false,
     this.tintColor,
     this.borderColor,
@@ -126,24 +256,22 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.glassPalette(context);
-    final baseSurface =
-        palette.isDark ? const Color(0xCC161329) : const Color(0xDCFFFFFF);
+    final baseSurface = palette.lensBase;
     final fillStart = tintColor != null
         ? Color.alphaBlend(
-            tintColor!.withValues(alpha: palette.isDark ? 0.16 : 0.11),
+            tintColor!.withValues(alpha: palette.isDark ? 0.20 : 0.13),
             baseSurface,
           )
         : Color.alphaBlend(palette.glassFillStart, baseSurface);
     final fillEnd = tintColor != null
         ? Color.alphaBlend(
             tintColor!.withValues(alpha: palette.isDark ? 0.06 : 0.04),
-            baseSurface.withValues(alpha: palette.isDark ? 0.78 : 0.82),
+            baseSurface.withValues(alpha: palette.isDark ? 0.68 : 0.78),
           )
         : Color.alphaBlend(
             palette.glassFillEnd,
-            baseSurface.withValues(alpha: palette.isDark ? 0.76 : 0.82),
+            baseSurface.withValues(alpha: palette.isDark ? 0.66 : 0.78),
           );
-    final border = borderColor ?? palette.glassBorder;
 
     Widget inner = Container(
       padding: padding ?? const EdgeInsets.all(16),
@@ -152,9 +280,13 @@ class GlassCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [fillStart, fillEnd],
+          stops: const [0.0, 0.55, 1.0],
+          colors: [
+            fillStart,
+            Color.lerp(fillStart, fillEnd, 0.65)!,
+            fillEnd,
+          ],
         ),
-        border: Border.all(color: border, width: 1.15),
       ),
       child: child,
     );
@@ -165,21 +297,42 @@ class GlassCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(borderRadius),
+          splashColor:
+              (tintColor ?? palette.accentGold).withValues(alpha: 0.14),
+          highlightColor: palette.innerSheen.withValues(alpha: 0.18),
           child: inner,
         ),
       );
     }
 
-    Widget surface = ClipRRect(
+    final bordered = Stack(
+      children: [
+        inner,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _LiquidSpecularPainter(
+                borderRadius: borderRadius,
+                palette: palette,
+                tintColor: tintColor,
+                overrideBorderColor: borderColor,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final surface = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: useBlur
           ? RepaintBoundary(
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-                child: inner,
+                child: bordered,
               ),
             )
-          : inner,
+          : bordered,
     );
 
     return Container(
@@ -188,10 +341,17 @@ class GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: palette.isDark ? 0.28 : 0.07),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: palette.isDark ? 0.30 : 0.08),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
           ),
+          if (tintColor != null)
+            BoxShadow(
+              color: tintColor!.withValues(alpha: palette.isDark ? 0.14 : 0.09),
+              blurRadius: 18,
+              spreadRadius: -4,
+              offset: const Offset(0, 6),
+            ),
         ],
       ),
       child: surface,
@@ -199,7 +359,7 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// Compact frosted status pill.
+/// Compact Liquid Glass status capsule.
 class GlassPill extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -222,7 +382,7 @@ class GlassPill extends StatelessWidget {
     return GlassCard(
       borderRadius: 999,
       tintColor: accent,
-      borderColor: accent.withValues(alpha: 0.45),
+      borderColor: accent.withValues(alpha: 0.52),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       onTap: onTap,
       child: Row(
@@ -246,7 +406,62 @@ class GlassPill extends StatelessWidget {
   }
 }
 
-/// Floating frosted pill dock navigation bar (stationary RepaintBoundary blur).
+/// Stationary Liquid Glass modal shell for alerts and confirmations.
+class GlassDialog extends StatelessWidget {
+  final Widget title;
+  final Widget content;
+  final List<Widget> actions;
+  final Color? tintColor;
+
+  const GlassDialog({
+    super.key,
+    required this.title,
+    required this.content,
+    required this.actions,
+    this.tintColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppTheme.glassPalette(context);
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: GlassCard(
+          borderRadius: 30,
+          blurSigma: 28,
+          useBlur: true,
+          tintColor: tintColor ?? palette.accentSaffron,
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title,
+              const SizedBox(height: 10),
+              content,
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  for (int i = 0; i < actions.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    actions[i],
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Floating Liquid Glass capsule dock with animated sliding lens highlight.
 class FloatingGlassNavDock extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -262,78 +477,118 @@ class FloatingGlassNavDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.glassPalette(context);
+    final safeIdx = items.isEmpty ? 0 : currentIndex.clamp(0, items.length - 1);
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
         child: GlassCard(
-          borderRadius: 28,
-          blurSigma: 20,
+          borderRadius: 999,
+          blurSigma: 26,
           useBlur: true,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(
-            children: List.generate(items.length, (idx) {
-              final item = items[idx];
-              final isActive = idx == currentIndex;
-              return Expanded(
-                child: InkWell(
-                  onTap: () => onTap(idx),
-                  borderRadius: BorderRadius.circular(20),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      gradient: isActive
-                          ? LinearGradient(
-                              colors: [
-                                palette.accentSaffron.withValues(alpha: 0.34),
-                                palette.accentGold.withValues(alpha: 0.16),
-                              ],
-                            )
-                          : null,
-                      border: isActive
-                          ? Border.all(
-                              color: palette.accentGold.withValues(alpha: 0.45),
-                              width: 1,
-                            )
-                          : null,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isActive ? (item.activeIcon ?? item.icon) : item.icon,
-                          size: 22,
-                          color: isActive
-                              ? palette.accentGold
-                              : palette.textSecondary,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            fontWeight:
-                                isActive ? FontWeight.w700 : FontWeight.w500,
-                            color: isActive
-                                ? palette.textPrimary
-                                : palette.textSecondary,
+          tintColor: palette.accentGold,
+          padding: const EdgeInsets.all(6),
+          child: SizedBox(
+            height: 54,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final count = math.max(items.length, 1);
+                final slotWidth = constraints.maxWidth / count;
+
+                return Stack(
+                  children: [
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOutCubic,
+                      left: safeIdx * slotWidth,
+                      top: 0,
+                      bottom: 0,
+                      width: slotWidth,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              palette.accentSaffron.withValues(
+                                alpha: palette.isDark ? 0.36 : 0.22,
+                              ),
+                              palette.accentGold.withValues(
+                                alpha: palette.isDark ? 0.18 : 0.12,
+                              ),
+                            ],
                           ),
+                          border: Border.all(
+                            color: palette.specularHighlight
+                                .withValues(alpha: 0.48),
+                            width: 1.1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: palette.accentSaffron.withValues(
+                                alpha: palette.isDark ? 0.24 : 0.12,
+                              ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }),
+                    Row(
+                      children: List.generate(items.length, (idx) {
+                        final item = items[idx];
+                        final isActive = idx == safeIdx;
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () => onTap(idx),
+                            borderRadius: BorderRadius.circular(999),
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedScale(
+                                    scale: isActive ? 1.08 : 1.0,
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeOutBack,
+                                    child: Icon(
+                                      isActive
+                                          ? (item.activeIcon ?? item.icon)
+                                          : item.icon,
+                                      size: 21,
+                                      color: isActive
+                                          ? palette.accentGold
+                                          : palette.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 11,
+                                      fontWeight: isActive
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: isActive
+                                          ? palette.textPrimary
+                                          : palette.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

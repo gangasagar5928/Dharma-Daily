@@ -110,20 +110,32 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               onPressed: _isSyncing ? null : _syncNow,
             ),
           ],
-          bottom: TabBar(
-            controller: _tabController,
-            indicatorColor: palette.accentGold,
-            labelColor: palette.accentGold,
-            unselectedLabelColor: palette.textSecondary,
-            labelStyle: GoogleFonts.cinzel(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(50),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: GlassCard(
+                borderRadius: 999,
+                padding: const EdgeInsets.all(4),
+                child: TabBar(
+                  controller: _tabController,
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicator: liquidTabIndicator(palette),
+                  labelColor: palette.accentGold,
+                  unselectedLabelColor: palette.textSecondary,
+                  labelStyle: GoogleFonts.cinzel(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.5,
+                  ),
+                  tabs: const [
+                    Tab(height: 34, text: 'Daily (IST)'),
+                    Tab(height: 34, text: 'Weekly'),
+                    Tab(height: 34, text: 'All-Time'),
+                  ],
+                ),
+              ),
             ),
-            tabs: const [
-              Tab(text: 'Daily (IST)'),
-              Tab(text: 'Weekly'),
-              Tab(text: 'All-Time'),
-            ],
           ),
         ),
         body: _isLoading && snap == null

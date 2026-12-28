@@ -57,5 +57,35 @@ void main() {
       await tester.tap(find.text('Sadhana'));
       expect(selected, 3);
     });
+
+    testWidgets('GlassDialog and liquidTabIndicator build cleanly',
+        (WidgetTester tester) async {
+      final indicator = liquidTabIndicator(GlassPalette.dark);
+      expect(indicator.borderRadius, BorderRadius.circular(999));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: CelestialBackdrop(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: GlassDialog(
+                title: const Text('Liquid Prompt'),
+                content: const Text('Refractive glass modal'),
+                actions: [
+                  TextButton(
+                    onPressed: () {},
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Liquid Prompt'), findsOneWidget);
+      expect(find.text('Refractive glass modal'), findsOneWidget);
+    });
   });
 }

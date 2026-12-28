@@ -7,9 +7,13 @@ class GlassPalette {
   final Color orbPrimary;
   final Color orbSecondary;
   final Color orbTertiary;
+  final Color lensBase;
   final Color glassFillStart;
   final Color glassFillEnd;
   final Color glassBorder;
+  final Color specularHighlight;
+  final Color specularEdgeDim;
+  final Color innerSheen;
   final Color textPrimary;
   final Color textSecondary;
   final Color accentGold;
@@ -23,9 +27,13 @@ class GlassPalette {
     required this.orbPrimary,
     required this.orbSecondary,
     required this.orbTertiary,
+    required this.lensBase,
     required this.glassFillStart,
     required this.glassFillEnd,
     required this.glassBorder,
+    required this.specularHighlight,
+    required this.specularEdgeDim,
+    required this.innerSheen,
     required this.textPrimary,
     required this.textSecondary,
     required this.accentGold,
@@ -37,16 +45,20 @@ class GlassPalette {
   static const GlassPalette dark = GlassPalette(
     isDark: true,
     backgroundGradient: [
-      Color(0xFF070914),
-      Color(0xFF120F26),
-      Color(0xFF1A0F1A),
+      Color(0xFF060814),
+      Color(0xFF100E24),
+      Color(0xFF1B1020),
     ],
-    orbPrimary: Color(0x55FF8F00),
-    orbSecondary: Color(0x446C3CE9),
-    orbTertiary: Color(0x38D9467A),
-    glassFillStart: Color(0x22FFFFFF),
-    glassFillEnd: Color(0x0AFFFFFF),
-    glassBorder: Color(0x36FFFFFF),
+    orbPrimary: Color(0x66FF8F00),
+    orbSecondary: Color(0x526C3CE9),
+    orbTertiary: Color(0x42D9467A),
+    lensBase: Color(0x9A131128),
+    glassFillStart: Color(0x30FFFFFF),
+    glassFillEnd: Color(0x0CFFFFFF),
+    glassBorder: Color(0x42FFFFFF),
+    specularHighlight: Color(0xA6FFFFFF),
+    specularEdgeDim: Color(0x22FFFFFF),
+    innerSheen: Color(0x28FFFFFF),
     textPrimary: Color(0xFFF9F7F2),
     textSecondary: Color(0xFFB8B5C8),
     accentGold: Color(0xFFFFD166),
@@ -58,16 +70,20 @@ class GlassPalette {
   static const GlassPalette light = GlassPalette(
     isDark: false,
     backgroundGradient: [
-      Color(0xFFF9F5EC),
-      Color(0xFFFDF7EE),
-      Color(0xFFEDE8F7),
+      Color(0xFFF7F2E8),
+      Color(0xFFFDF8F0),
+      Color(0xFFECE6F7),
     ],
-    orbPrimary: Color(0x44FFB347),
-    orbSecondary: Color(0x33A78BFA),
-    orbTertiary: Color(0x33F472B6),
-    glassFillStart: Color(0xCCFFFFFF),
-    glassFillEnd: Color(0x88FFFFFF),
-    glassBorder: Color(0xAAFFFFFF),
+    orbPrimary: Color(0x52FFB347),
+    orbSecondary: Color(0x3EA78BFA),
+    orbTertiary: Color(0x3EF472B6),
+    lensBase: Color(0xBAFFFFFF),
+    glassFillStart: Color(0xD8FFFFFF),
+    glassFillEnd: Color(0x8EFFFFFF),
+    glassBorder: Color(0xCCFFFFFF),
+    specularHighlight: Color(0xFAFFFFFF),
+    specularEdgeDim: Color(0x66FFFFFF),
+    innerSheen: Color(0x78FFFFFF),
     textPrimary: Color(0xFF1C1829),
     textSecondary: Color(0xFF5D5772),
     accentGold: Color(0xFFB45309),

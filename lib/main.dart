@@ -153,17 +153,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final palette = AppTheme.glassPalette(context);
     final shouldExit = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor:
-            palette.isDark ? const Color(0xFF1A1633) : const Color(0xFFFAF6EE),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: palette.glassBorder),
-        ),
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (ctx) => GlassDialog(
         title: Text(
           'Exit Dharma Daily?',
           style: GoogleFonts.cinzel(
             fontWeight: FontWeight.bold,
+            fontSize: 19,
             color: palette.accentGold,
           ),
         ),
@@ -190,6 +186,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: palette.accentSaffron,
               foregroundColor: Colors.white,
+              shape: const StadiumBorder(),
             ),
             child: const Text('Exit'),
           ),
