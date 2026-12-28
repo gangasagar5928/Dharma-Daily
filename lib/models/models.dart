@@ -375,3 +375,68 @@ class PuranText {
     );
   }
 }
+
+class StotraText {
+  final String id;
+  final String title;
+  final String titleHi;
+  final String category;
+  final String deity;
+  final String benefit;
+  final List<Verse> verses;
+
+  StotraText({
+    required this.id,
+    required this.title,
+    required this.titleHi,
+    required this.category,
+    required this.deity,
+    required this.benefit,
+    required this.verses,
+  });
+
+  factory StotraText.fromJson(Map<String, dynamic> json) {
+    final vList = (json['verses'] as List<dynamic>?) ?? [];
+    return StotraText(
+      id: json['id'] ?? '',
+      title: json['title'] ?? '',
+      titleHi: json['title_hi'] ?? json['title'] ?? '',
+      category: json['category'] ?? 'Stotra',
+      deity: json['deity'] ?? '',
+      benefit: json['benefit'] ?? '',
+      verses: vList.map((v) => Verse.fromJson(v)).toList(),
+    );
+  }
+}
+
+class JapaMantra {
+  final String id;
+  final String title;
+  final String sanskrit;
+  final String transliteration;
+  final String deity;
+  final String meaning;
+  final int recommendedCount;
+
+  JapaMantra({
+    required this.id,
+    required this.title,
+    required this.sanskrit,
+    required this.transliteration,
+    required this.deity,
+    required this.meaning,
+    required this.recommendedCount,
+  });
+
+  factory JapaMantra.fromJson(Map<String, dynamic> json) {
+    return JapaMantra(
+      id: json['id'] ?? '',
+      title: json['title'] ?? '',
+      sanskrit: json['sanskrit'] ?? '',
+      transliteration: json['transliteration'] ?? '',
+      deity: json['deity'] ?? '',
+      meaning: json['meaning'] ?? '',
+      recommendedCount: (json['recommended_count'] as num?)?.toInt() ?? 108,
+    );
+  }
+}

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../models/models.dart';
+import '../models/panchang_engine.dart';
 
 class DataService {
   static final DataService _instance = DataService._internal();
@@ -14,6 +15,8 @@ class DataService {
   List<Tradition> _traditions = [];
   List<VedaText> _vedas = [];
   List<PuranText> _puranas = [];
+  List<StotraText> _stotras = [];
+  List<JapaMantra> _japaMantras = [];
 
   List<PanchangDay> get panchangDays => _panchangDays;
   List<Festival> get festivals => _festivals;
@@ -21,6 +24,8 @@ class DataService {
   List<Tradition> get traditions => _traditions;
   List<VedaText> get vedas => _vedas;
   List<PuranText> get puranas => _puranas;
+  List<StotraText> get stotras => _stotras;
+  List<JapaMantra> get japaMantras => _japaMantras;
 
   bool _isLoaded = false;
   bool get isLoaded => _isLoaded;
@@ -113,6 +118,30 @@ class DataService {
         _puranas = puranasJson.map((e) => PuranText.fromJson(e)).toList();
       } catch (e) {
         debugPrint('Error loading Purans full: $e');
+      }
+
+      // 7. Stotras & Aartis
+      try {
+        final stotrasStr = await rootBundle.loadString(
+          'assets/data/stotras_aartis.json',
+        );
+        final dynamic stotrasDecoded = await compute(jsonDecode, stotrasStr);
+        final List<dynamic> stotrasJson = stotrasDecoded as List<dynamic>;
+        _stotras = stotrasJson.map((e) => StotraText.fromJson(e)).toList();
+      } catch (e) {
+        debugPrint('Error loading Stotras: $e');
+      }
+
+      // 8. Japa Mantras
+      try {
+        final mantrasStr = await rootBundle.loadString(
+          'assets/data/mantras_japa.json',
+        );
+        final dynamic mantrasDecoded = await compute(jsonDecode, mantrasStr);
+        final List<dynamic> mantrasJson = mantrasDecoded as List<dynamic>;
+        _japaMantras = mantrasJson.map((e) => JapaMantra.fromJson(e)).toList();
+      } catch (e) {
+        debugPrint('Error loading Japa Mantras: $e');
       }
 
       _isLoaded = true;
@@ -226,12 +255,18 @@ class DataService {
         }
       }
 
-      if (hc.containsKey('doha_opening'))
+      if (hc.containsKey('doha_opening')) {
         parseAndAddVerse(hc['doha_opening'], 1);
-      if (hc.containsKey('doha_pre')) parseAndAddVerse(hc['doha_pre'], 2);
-      if (hc.containsKey('chaupais')) parseAndAddVerse(hc['chaupais'], 3);
-      if (hc.containsKey('doha_closing'))
+      }
+      if (hc.containsKey('doha_pre')) {
+        parseAndAddVerse(hc['doha_pre'], 2);
+      }
+      if (hc.containsKey('chaupais')) {
+        parseAndAddVerse(hc['chaupais'], 3);
+      }
+      if (hc.containsKey('doha_closing')) {
         parseAndAddVerse(hc['doha_closing'], 44);
+      }
 
       items.add(
         ScriptureItem(
@@ -351,32 +386,42 @@ class DataService {
     return items;
   }
 
-  PanchangDay? getPanchangForDate(String dateStr) {
-    try {
-      return _panchangDays.firstWhere(
-        (p) => p.date == dateStr,
-        orElse: () => _panchangDays.isNotEmpty
-            ? _panchangDays.first
-            : PanchangDay(
-                date: dateStr,
-                weekday: 'Unknown',
-                paksha: 'Shukla',
-                tithi: 'Pratipada',
-                tithiName: 'Pratipada',
-                nakshatra: 'Rohini',
-                yoga: 'Shubha',
-                karan: 'Kaulava',
-                rahuKaal: '10:30 - 12:00',
-                abhijitMuhurta: '11:45 - 12:30',
-                hinduMonth: 'Chaitra',
-                special: [],
-                sunLon: 0,
-                moonLon: 0,
-              ),
-      );
-    } catch (_) {
-      return null;
+  PanchangDay getPanchangOrCompute(
+    DateTime date, {
+    String region = 'North India',
+  }) {
+    final dateStr =
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    for (final p in _panchangDays) {
+      if (p.date == dateStr) {
+        return p;
+      }
     }
+    return PanchangEngine.computeForDate(date, region: region);
+  }
+
+  PanchangDay? getPanchangForDate(String dateStr) {
+    for (final p in _panchangDays) {
+      if (p.date == dateStr) {
+        return p;
+      }
+    }
+    final parsed = DateTime.tryParse(dateStr);
+    if (parsed != null) {
+      return PanchangEngine.computeForDate(parsed);
+    }
+    return null;
+  }
+
+  List<Verse> get allWisdomVerses {
+    final verses = <Verse>[];
+    for (final s in _scriptures) {
+      verses.addAll(s.flatVerses);
+    }
+    for (final st in _stotras) {
+      verses.addAll(st.verses);
+    }
+    return verses;
   }
 
   List<Festival> getUpcomingFestivals({int limit = 5}) {
