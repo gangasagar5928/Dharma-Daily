@@ -6,11 +6,13 @@ import '../data/bookmark_export_service.dart';
 import '../data/data_service.dart';
 import '../data/prefs_service.dart';
 import '../models/models.dart';
+import '../services/leaderboard_service.dart';
 import '../services/sadhana_service.dart';
 import '../theme.dart';
 import '../widgets/glass_components.dart';
 import 'bookmarks_screen.dart';
 import 'detail_sheets.dart';
+import 'leaderboard_screen.dart';
 import 'profile_screen.dart';
 import 'share_wisdom_screen.dart';
 import 'updates_screen.dart';
@@ -36,6 +38,7 @@ class _SadhanaScreenState extends State<SadhanaScreen> {
     if (!mounted) return;
     setState(() {});
     if (res.completedMala) {
+      LeaderboardService.syncProfile();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -263,11 +266,20 @@ class _SadhanaScreenState extends State<SadhanaScreen> {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: _statTile(
-                          palette,
-                          'Rank',
-                          badge.title,
-                          Icons.workspace_premium_outlined,
+                        child: InkWell(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LeaderboardScreen(),
+                            ),
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          child: _statTile(
+                            palette,
+                            'Rank (Board →)',
+                            badge.title,
+                            Icons.leaderboard_rounded,
+                          ),
                         ),
                       ),
                     ],
@@ -384,6 +396,17 @@ class _SadhanaScreenState extends State<SadhanaScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
+                      GlassPill(
+                        label: 'Leaderboard',
+                        icon: Icons.leaderboard_rounded,
+                        accentColor: palette.accentGold,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const LeaderboardScreen(),
+                          ),
+                        ),
+                      ),
                       GlassPill(
                         label: 'Saved Sanctuary',
                         icon: Icons.bookmarks_outlined,

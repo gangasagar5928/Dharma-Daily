@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PrefsService {
@@ -169,4 +170,57 @@ class PrefsService {
       ['Bhagavad Gita', 'Daily Panchang', 'Japa Meditation'];
   static Future<void> setUserInterests(List<String> list) async =>
       await _prefs?.setStringList('user_interests', list);
+
+  // Leaderboard & Cloud Sync Persistence
+  static const String defaultLeaderboardApiUrl = String.fromEnvironment(
+    'DHARMA_API_URL',
+    defaultValue: 'https://dharma-daily-api.workers.dev',
+  );
+
+  static String get leaderboardApiUrl =>
+      _prefs?.getString('leaderboard_api_url') ?? defaultLeaderboardApiUrl;
+  static Future<void> setLeaderboardApiUrl(String url) async =>
+      await _prefs?.setString('leaderboard_api_url', url.trim());
+
+  static String get deviceId {
+    final existing = _prefs?.getString('leaderboard_device_id');
+    if (existing != null && existing.isNotEmpty) return existing;
+    final rng = Random.secure();
+    final bytes = List<int>.generate(12, (_) => rng.nextInt(256));
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    final id = 'dd-$hex';
+    _prefs?.setString('leaderboard_device_id', id);
+    return id;
+  }
+
+  static String get dailyPunyaDate =>
+      _prefs?.getString('sadhana_daily_punya_date') ?? '';
+
+  static int getDailyPunyaPoints({DateTime? now}) {
+    final d = now ?? DateTime.now();
+    final todayKey =
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    if (dailyPunyaDate != todayKey) return 0;
+    return _prefs?.getInt('sadhana_daily_punya_points') ?? 0;
+  }
+
+  static Future<void> addDailyPunyaPoints(int delta, {DateTime? now}) async {
+    final d = now ?? DateTime.now();
+    final todayKey =
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final current = getDailyPunyaPoints(now: d);
+    await _prefs?.setString('sadhana_daily_punya_date', todayKey);
+    await _prefs?.setInt('sadhana_daily_punya_points', current + delta);
+  }
+
+  static bool get leaderboardPendingSync =>
+      _prefs?.getBool('leaderboard_pending_sync') ?? false;
+  static Future<void> setLeaderboardPendingSync(bool val) async =>
+      await _prefs?.setBool('leaderboard_pending_sync', val);
+
+  static String? getCachedLeaderboard(String period) =>
+      _prefs?.getString('leaderboard_cache_$period');
+  static Future<void> setCachedLeaderboard(
+          String period, String rawJson) async =>
+      await _prefs?.setString('leaderboard_cache_$period', rawJson);
 }

@@ -1,8 +1,10 @@
 import 'package:dharma_daily/data/prefs_service.dart';
 import 'package:dharma_daily/screens/bookmarks_screen.dart';
+import 'package:dharma_daily/screens/leaderboard_screen.dart';
 import 'package:dharma_daily/screens/onboarding_screen.dart';
 import 'package:dharma_daily/screens/sadhana_screen.dart';
 import 'package:dharma_daily/screens/timeline_screen.dart';
+import 'package:dharma_daily/services/leaderboard_service.dart';
 import 'package:dharma_daily/theme.dart';
 import 'package:dharma_daily/widgets/glass_components.dart';
 import 'package:flutter/material.dart';
@@ -75,5 +77,60 @@ void main() {
       ),
     );
     expect(find.text('SAVED SANCTUARY'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: LeaderboardScreen(
+          initialSnapshot: LeaderboardSnapshot(
+            period: 'daily',
+            istDate: '2026-12-28',
+            totalParticipants: 2,
+            isOfflineFallback: false,
+            entries: const [
+              LeaderboardEntry(
+                rank: 1,
+                deviceId: 'dd-top1',
+                displayName: 'Arjun',
+                avatarIndex: 0,
+                region: 'North India',
+                rankTitle: 'Tapasvi',
+                streak: 108,
+                totalMalas: 50,
+                score: 420,
+                isCurrentUser: false,
+              ),
+              LeaderboardEntry(
+                rank: 2,
+                deviceId: 'dd-self',
+                displayName: 'Seeker',
+                avatarIndex: 1,
+                region: 'North India',
+                rankTitle: 'Jijnasu',
+                streak: 1,
+                totalMalas: 0,
+                score: 30,
+                isCurrentUser: true,
+              ),
+            ],
+            callerEntry: const LeaderboardEntry(
+              rank: 2,
+              deviceId: 'dd-self',
+              displayName: 'Seeker',
+              avatarIndex: 1,
+              region: 'North India',
+              rankTitle: 'Jijnasu',
+              streak: 1,
+              totalMalas: 0,
+              score: 30,
+              isCurrentUser: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('SANGHA LEADERBOARD'), findsOneWidget);
+    expect(find.text('Arjun'), findsOneWidget);
+    expect(find.text('Seeker (You)'), findsOneWidget);
   });
 }

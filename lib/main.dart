@@ -8,6 +8,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/detail_sheets.dart';
 import 'screens/drive_pdf_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/leaderboard_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/profile_screen.dart';
@@ -15,6 +16,7 @@ import 'screens/sadhana_screen.dart';
 import 'screens/share_wisdom_screen.dart';
 import 'screens/timeline_screen.dart';
 import 'screens/updates_screen.dart';
+import 'services/leaderboard_service.dart';
 import 'services/notification_service.dart';
 import 'services/sadhana_service.dart';
 import 'theme.dart';
@@ -131,6 +133,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     if (mounted) {
       setState(() => _isLoading = false);
+    }
+
+    if (PrefsService.leaderboardPendingSync) {
+      LeaderboardService.syncProfile();
     }
   }
 
@@ -374,6 +380,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       context,
                       MaterialPageRoute(
                         builder: (_) => const BookmarksScreen(),
+                      ),
+                    );
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.leaderboard_rounded,
+                  title: 'Sangha Leaderboard',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LeaderboardScreen(),
                       ),
                     );
                   },

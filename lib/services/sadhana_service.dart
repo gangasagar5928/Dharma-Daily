@@ -109,14 +109,15 @@ class SadhanaService {
     // Checklist tracking
     final tasks = getTodayCompletedTasks(now: current);
     final isNewTask = !tasks.contains(activityKey);
+    final earned = isNewTask ? punyaReward : 2;
     if (isNewTask) {
       tasks.add(activityKey);
       await PrefsService.setSadhanaChecklistDate(todayKey);
       await PrefsService.setSadhanaTasksDone(tasks);
-      await PrefsService.setPunyaPoints(PrefsService.punyaPoints + punyaReward);
-    } else {
-      await PrefsService.setPunyaPoints(PrefsService.punyaPoints + 2);
     }
+    await PrefsService.setPunyaPoints(PrefsService.punyaPoints + earned);
+    await PrefsService.addDailyPunyaPoints(earned, now: current);
+    await PrefsService.setLeaderboardPendingSync(true);
   }
 
   static List<String> getTodayCompletedTasks({DateTime? now}) {
@@ -138,6 +139,7 @@ class SadhanaService {
       completed = true;
       await PrefsService.setTotalMalas(malas);
       await PrefsService.setPunyaPoints(PrefsService.punyaPoints + 54);
+      await PrefsService.addDailyPunyaPoints(54, now: now);
       await recordActivity('mala', punyaReward: 25, now: now);
     } else if (beads % 27 == 0) {
       await recordActivity('mala_quarter', punyaReward: 5, now: now);

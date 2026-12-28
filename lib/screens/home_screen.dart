@@ -10,6 +10,7 @@ import '../widgets/glass_components.dart';
 import '../widgets/widgets.dart';
 import 'bookmarks_screen.dart';
 import 'detail_sheets.dart';
+import 'leaderboard_screen.dart';
 import 'onboarding_screen.dart';
 import 'profile_screen.dart';
 import 'share_wisdom_screen.dart';
@@ -114,6 +115,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     GlassPill(
+                      label: 'Leaderboard',
+                      icon: Icons.leaderboard_rounded,
+                      accentColor: palette.accentGold,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LeaderboardScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GlassPill(
                       label: 'Day Timeline',
                       icon: Icons.view_timeline_outlined,
                       accentColor: palette.accentGold,
@@ -198,8 +211,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         GlassPill(
                           label:
                               '${badge.title} • ${PrefsService.punyaPoints} Punya',
-                          icon: Icons.auto_awesome_outlined,
+                          icon: Icons.leaderboard_rounded,
                           accentColor: palette.accentGold,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LeaderboardScreen(),
+                            ),
+                          ),
                         ),
                         const Spacer(),
                         TextButton(
