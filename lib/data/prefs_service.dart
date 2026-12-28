@@ -174,7 +174,7 @@ class PrefsService {
   // Leaderboard & Cloud Sync Persistence
   static const String defaultLeaderboardApiUrl = String.fromEnvironment(
     'DHARMA_API_URL',
-    defaultValue: 'https://dharma-daily-api.workers.dev',
+    defaultValue: 'https://dharma-daily-api.scriptus-gcet.workers.dev',
   );
 
   static String get leaderboardApiUrl =>

@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "dharma_daily_leaderboard",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "cfc21ff2-9152-4ed0-9636-b285132c341b",
       "migrations_dir": "migrations"
     }
   ],
