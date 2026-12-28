@@ -1,0 +1,83 @@
+[
+  {
+    "id": "om_namah_shivaya",
+    "title": "Panchakshari Mantra",
+    "sanskrit": "ॐ नमः शिवाय",
+    "transliteration": "Om Namaḥ Śivāya",
+    "deity": "Lord Shiva",
+    "meaning": "I bow to the auspicious, peaceful Reality within all beings.",
+    "recommended_count": 108
+  },
+  {
+    "id": "om_namo_vasudevaya",
+    "title": "Dwadashakshari Mantra",
+    "sanskrit": "ॐ नमो भगवते वासुदेवाय",
+    "transliteration": "Om Namo Bhagavate Vāsudevāya",
+    "deity": "Lord Krishna / Vishnu",
+    "meaning": "Salutations to the Supreme Indweller who pervades every heart.",
+    "recommended_count": 108
+  },
+  {
+    "id": "gayatri_japa",
+    "title": "Gayatri Mantra",
+    "sanskrit": "ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्",
+    "transliteration": "Om Bhūr Bhuvaḥ Svaḥ Tat Savitur Vareṇyaṁ Bhargo Devasya Dhīmahi Dhiyo Yo Naḥ Pracodayāt",
+    "deity": "Savitar (Divine Light)",
+    "meaning": "May the radiant Sun of Consciousness awaken and illuminate our intellect.",
+    "recommended_count": 108
+  },
+  {
+    "id": "ram_taraka",
+    "title": "Shri Ram Taraka Mantra",
+    "sanskrit": "श्री राम जय राम जय जय राम",
+    "transliteration": "Śrī Rāma Jaya Rāma Jaya Jaya Rāma",
+    "deity": "Lord Rama",
+    "meaning": "Victory to the serene, dharmic Spirit that dwells effortlessly in all.",
+    "recommended_count": 108
+  },
+  {
+    "id": "ganesha_moola",
+    "title": "Ganesha Moola Mantra",
+    "sanskrit": "ॐ गं गणपतये नमः",
+    "transliteration": "Om Gaṁ Gaṇapataye Namaḥ",
+    "deity": "Lord Ganesha",
+    "meaning": "Salutations to the Remover of Obstacles and Lord of clarity.",
+    "recommended_count": 108
+  },
+  {
+    "id": "hare_krishna",
+    "title": "Hare Krishna Mahamantra",
+    "sanskrit": "हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे। हरे राम हरे राम राम राम हरे हरे॥",
+    "transliteration": "Hare Kṛṣṇa Hare Kṛṣṇa Kṛṣṇa Kṛṣṇa Hare Hare | Hare Rāma Hare Rāma Rāma Rāma Hare Hare ||",
+    "deity": "Radha Krishna",
+    "meaning": "A joyful call to divine love, devotion, and selfless service.",
+    "recommended_count": 108
+  },
+  {
+    "id": "durga_navarna",
+    "title": "Durga Navarna Mantra",
+    "sanskrit": "ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे",
+    "transliteration": "Om Aiṁ Hrīṁ Klīṁ Cāmuṇḍāyai Vicce",
+    "deity": "Maa Durga / Chandi",
+    "meaning": "Invoking wisdom, transformative power, and fearless inner protection.",
+    "recommended_count": 108
+  },
+  {
+    "id": "om_namo_narayanaya",
+    "title": "Ashtakshari Mantra",
+    "sanskrit": "ॐ नमो नारायणाय",
+    "transliteration": "Om Namo Nārāyaṇāya",
+    "deity": "Lord Narayana",
+    "meaning": "Surrendering to the Cosmic Refuge of all living beings.",
+    "recommended_count": 108
+  },
+  {
+    "id": "soham",
+    "title": "Soham Ajapa Japa",
+    "sanskrit": "सोऽहम्",
+    "transliteration": "So'ham",
+    "deity": "Inner Breath & Self",
+    "meaning": "Inhale 'So', exhale 'Ham' — I am That calm, witnessing awareness.",
+    "recommended_count": 108
+  }
+]

@@ -156,6 +156,19 @@
             "translation_en": "The Soma stream flows purified, clothed in waters, taking its seat in the jewel-bearing realm of Truth."
           }
         ]
+      },
+      {
+        "section_name": "सामगान - पवमान एवं शान्ति ऋचाएं",
+        "summary_hi": "मन और प्राण को संतुलित करने वाले संगीतमय वैदिक मंत्र।",
+        "mantras": [
+          {
+            "number": 1,
+            "sanskrit": "असतो मा सद्गमय तमसो मा ज्योतिर्गमय। मृत्योर्मा अमृतं गमय॥",
+            "transliteration": "Asato mā sadgamaya tamaso mā jyotirgamaya | mṛtyormā amṛtaṁ gamaya ||",
+            "translation_hi": "हे प्रभु! हमें असत्य से सत्य की ओर, अंधकार से प्रकाश की ओर और मृत्यु से अमरत्व की ओर ले चलें।",
+            "translation_en": "Lead us from the unreal to the Real, from darkness to Light, from mortality to Immortality."
+          }
+        ]
       }
     ]
   },
@@ -192,6 +205,19 @@
             "transliteration": "Kālo aśvo vahati saptaraśmiḥ sahasrākṣo ajaro bhūriretāḥ | tamārohanti kavayo vipaścitastasya cakrā bhuvanāni viśvā ||",
             "translation_hi": "काल रूपी अश्व सात रश्मियों (किरणों) से युक्त होकर बहता है। ज्ञानी ऋषि उस पर आरूढ़ होते हैं और समस्त भुवन उसके चक्र हैं।",
             "translation_en": "Time, like a horse with seven rays, flows eternal. Wise seers ascend it, and all worlds are its wheels."
+          }
+        ]
+      },
+      {
+        "section_name": "काण्ड ३ (सूक्त ३०) - सामनस्य (एकता) सूक्त",
+        "summary_hi": "परिवार और समाज में प्रेम, सद्भाव एवं एकता का वैदिक संदेश।",
+        "mantras": [
+          {
+            "number": 1,
+            "sanskrit": "सहृदयं सांमनस्यमविद्वेषं कृणोमि वः। अन्यो अन्यमभि हर्यत वत्सं जातमिवाघ्न्या॥",
+            "transliteration": "Sahṛdayaṁ sāṁmanasyam-avidveṣaṁ kṛṇomi vaḥ | anyo anyam-abhi haryata vatsaṁ jātam-ivāghnyā ||",
+            "translation_hi": "मैं तुम सबमें सहृदयता, समान मन और द्वेषरहित प्रेम स्थापित करता हूँ। एक-दूसरे से उसी प्रकार स्नेह करो जैसे गाय अपने नवजात बछड़े से करती है।",
+            "translation_en": "I grant you unity of heart, harmony of mind, and freedom from malice. Cherish one another as a mother cow cherishes her newborn calf."
           }
         ]
       }

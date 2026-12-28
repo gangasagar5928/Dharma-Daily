@@ -174,5 +174,173 @@
     "short_story_hi": "Pradakshina is the practice of walking clockwise around a deity, a fire, a sacred tree, or a holy mountain. The right side always faces the centre of what is most sacred to you.",
     "historical_origin_hi": "One of the most universal of all Hindu ritual acts, Pradakshina is mentioned in the Grihyasutras and Dharmasutras. 'Pra' = forward movement, 'Dakshina' = right side. The practice encodes the idea that the sacred centre should always be to your right — your most honoured side.",
     "scientific_logic_hi": "Clockwise movement aligns with the direction of the sun's apparent movement (east to west via south) in the northern hemisphere. Walking meditation itself is validated by neuroscience: movement activates the cerebellum and promotes neurogenesis, while the circular path reduces goal-oriented thinking and activates present-moment awareness — the same effect as modern walking meditation protocols."
+  },
+  {
+    "id": "t9",
+    "title": "Ekadashi Fasting",
+    "title_hi": "एकादशी उपवास",
+    "subtitle": "Lunar Rhythm & Metabolic Reset",
+    "subtitle_hi": "चंद्र चक्र एवं पाचन विश्राम",
+    "short_story": "Twice every lunar month on the 11th tithi, devotees simplify diet or fast to quiet senses and deepen meditation.",
+    "short_story_hi": "माह में दो बार एकादशी को उपवास और सात्विक ध्यान का अभ्यास किया जाता है।",
+    "historical_origin": "Prescribed across Padma Purana and Bhagavata Purana to align physical discipline with lunar tides.",
+    "historical_origin_hi": "पद्म पुराण एवं भागवत पुराण में वर्णित आत्मसंयम की परंपरा।",
+    "scientific_logic": "Periodic 16-24 hour fasting triggers cellular autophagy, improves insulin sensitivity, and stabilizes mental clarity.",
+    "scientific_logic_hi": "उपवास से ऑटोफेजी सक्रिय होती है और मस्तिष्क में एकाग्रता बढ़ती है।",
+    "linked_scripture_id": "bhagavad_gita",
+    "tags": [
+      "health",
+      "focus",
+      "fasting"
+    ],
+    "category": "Practice",
+    "source": "Padma Purana · Bhagavata Purana"
+  },
+  {
+    "id": "t10",
+    "title": "108-Bead Japa Mala",
+    "title_hi": "१०८ मनकों की जप माला",
+    "subtitle": "Cosmic Number & Tactile Focus",
+    "subtitle_hi": "ब्रह्मांडीय संख्या एवं ध्यान सूत्र",
+    "short_story": "Counting 108 beads anchors wandering attention in rhythmic breath, touch, and mantra repetition.",
+    "short_story_hi": "१०८ मनकों पर मंत्र जप मन को चंचलता से स्थिरता की ओर ले जाता है।",
+    "historical_origin": "27 Nakshatras x 4 Padas = 108; Sun diameter (~108x Earth) and astronomical ratios appear across Vedic texts.",
+    "historical_origin_hi": "२७ नक्षत्रों के ४ चरण मिलकर १०८ बनते हैं जो ब्रह्मांडीय चक्र का प्रतीक है।",
+    "scientific_logic": "Slow rhythmic chanting with tactile bead counting slows respiration toward 6 breaths/min, boosting vagal tone and HRV.",
+    "scientific_logic_hi": "धीमे मंत्र जप से श्वसन दर नियंत्रित होती है और तनाव कम होता है।",
+    "linked_scripture_id": "yoga_sutras",
+    "tags": [
+      "meditation",
+      "japa",
+      "focus"
+    ],
+    "category": "Practice",
+    "source": "Yoga Sutras · Agni Purana"
+  },
+  {
+    "id": "t11",
+    "title": "Panchamrit Offering",
+    "title_hi": "पञ्चामृत स्नान एवं प्रसाद",
+    "subtitle": "Five Sacred Nectars of Ayurveda",
+    "subtitle_hi": "आयुर्वेद के पाँच दिव्य तत्व",
+    "short_story": "A blend of milk, curd, ghee, honey, and jaggery offered during puja and shared as revitalizing prasad.",
+    "short_story_hi": "दूध, दही, घी, शहद और गुड़ का पवित्र मिश्रण पूजा उपरांत प्रसाद रूप में ग्रहण किया जाता है।",
+    "historical_origin": "Used in temple abhisheka since Vedic and Puranic eras as symbols of purity, strength, and sweetness.",
+    "historical_origin_hi": "वैदिक एवं पौराणिक अभिषेक परंपरा में पञ्चामृत का विशेष स्थान है।",
+    "scientific_logic": "Combines probiotics (curd), bioavailable fats (ghee), trace minerals (raw jaggery), and enzymes (raw honey) in micro-doses.",
+    "scientific_logic_hi": "यह मिश्रण पाचन, रोग प्रतिरोधक क्षमता और सूक्ष्म पोषक तत्वों का संतुलित स्रोत है।",
+    "linked_scripture_id": null,
+    "tags": [
+      "ritual",
+      "ayurveda",
+      "health"
+    ],
+    "category": "Ritual",
+    "source": "Charaka Samhita · Skanda Purana"
+  },
+  {
+    "id": "t12",
+    "title": "Tulsi Worship & Courtyard Care",
+    "title_hi": "तुलसी पूजन एवं आंगन परंपरा",
+    "subtitle": "The Sacred Adaptogen at Home",
+    "subtitle_hi": "पवित्र औषधीय वनस्पति का सम्मान",
+    "short_story": "Traditional homes keep a Tulsi plant at the sunlit center courtyard, watering it each morning with gratitude.",
+    "short_story_hi": "प्रत्येक घर के आंगन में तुलसी लगाकर प्रातः जल अर्पण और सायं दीप जलाने की परंपरा है।",
+    "historical_origin": "Revered across Padma Purana and Skanda Purana as Vrinda Devi, linking household devotion with ecology.",
+    "historical_origin_hi": "पद्म पुराण में तुलसी को अत्यंत पवित्र और आरोग्यदायिनी कहा गया है।",
+    "scientific_logic": "Ocimum tenuiflorum releases aromatic eugenol/terpenes, acts as a natural adaptogen reducing cortisol, and repels mosquitoes.",
+    "scientific_logic_hi": "तुलसी के वाष्पशील तेल वायु शुद्ध करते हैं और रोग प्रतिरोधक क्षमता बढ़ाते हैं।",
+    "linked_scripture_id": null,
+    "tags": [
+      "ecology",
+      "morning",
+      "health"
+    ],
+    "category": "Custom",
+    "source": "Padma Purana · Ayurveda"
+  },
+  {
+    "id": "t13",
+    "title": "Ringing Temple Bells (Ghanta)",
+    "title_hi": "मंदिर में घण्टानाद",
+    "subtitle": "Acoustic Reset Before Prayer",
+    "subtitle_hi": "ध्वनि तरंगों द्वारा एकाग्रता",
+    "short_story": "Striking the bronze bell upon entering a sanctum cuts chatter instantly and tunes mind to a single clear tone.",
+    "short_story_hi": "देवालय में प्रवेश करते समय घण्टा बजाकर मन के भटकाव को शांत किया जाता है।",
+    "historical_origin": "Agama Shastras specify precise bell-metal alloys (panchadhatu) for clean resonant overtones.",
+    "historical_origin_hi": "आगम शास्त्रों में पंचधातु से निर्मित घण्टे के नाद का विधान है।",
+    "scientific_logic": "Seven-second resonant decay synchronizes left and right auditory attention, interrupting intrusive mental noise.",
+    "scientific_logic_hi": "गूँजती ध्वनि मस्तिष्क की तरंगों को शांत कर वर्तमान क्षण में स्थिर करती है।",
+    "linked_scripture_id": null,
+    "tags": [
+      "temple",
+      "sound",
+      "focus"
+    ],
+    "category": "Ritual",
+    "source": "Agama Shastra · Skanda Purana"
+  },
+  {
+    "id": "t14",
+    "title": "Sankalpa (Conscious Intention)",
+    "title_hi": "संकल्प ग्रहण",
+    "subtitle": "Time, Place & Purpose Alignment",
+    "subtitle_hi": "देश, काल और उद्देश्य का बोध",
+    "short_story": "Before any mantra or study, stating year, month, tithi, place, and clear purpose grounds action in mindfulness.",
+    "short_story_hi": "किसी भी अनुष्ठान से पूर्व तिथि, स्थान और शुद्ध उद्देश्य का उच्चारण संकल्प कहलाता है।",
+    "historical_origin": "Rooted in Rigveda and Yajurveda Shiva Sankalpa Sukta — training will toward auspicious clarity.",
+    "historical_origin_hi": "यजुर्वेद के शिवसंकल्प सूक्त से प्रेरित वैदिक मनःस्थिति।",
+    "scientific_logic": "Implementation intentions (when, where, why) measurably double follow-through rates in behavioral psychology.",
+    "scientific_logic_hi": "स्पष्ट समय और उद्देश्य तय करने से कार्य पूर्ण होने की संभावना कई गुना बढ़ जाती है।",
+    "linked_scripture_id": "yoga_sutras",
+    "tags": [
+      "mindset",
+      "daily",
+      "focus"
+    ],
+    "category": "Practice",
+    "source": "Yajurveda · Shiva Sankalpa Sukta"
+  },
+  {
+    "id": "t15",
+    "title": "Deepa Jyoti & Evening Aarti",
+    "title_hi": "संध्या आरती एवं दीप दर्शन",
+    "subtitle": "Transition From Work to Rest",
+    "subtitle_hi": "दिनचर्या के विश्राम का संकेत",
+    "short_story": "Lighting a lamp at dusk marks the end of anxious labor and gathers family around warmth and gratitude.",
+    "short_story_hi": "गोधूलि वेला में दीप जलाकर परिवार सहित कृतज्ञता व्यक्त की जाती है।",
+    "historical_origin": "Mentioned across Grihyasutras and Upanishads (Tamaso Ma Jyotirgamaya) as daily household sanctification.",
+    "historical_origin_hi": "गृह्यसूत्रों और उपनिषदों में सायं दीप प्रज्वलन का वर्णन मिलता है।",
+    "scientific_logic": "Warm amber candlelight avoids blue-light melatonin suppression, signaling circadian wind-down before sleep.",
+    "scientific_logic_hi": "गोधूलि का शांत प्रकाश मेलाटोनिन चक्र को संतुलित कर गहरी नींद में सहायक होता है।",
+    "linked_scripture_id": null,
+    "tags": [
+      "evening",
+      "gratitude",
+      "sleep"
+    ],
+    "category": "Ritual",
+    "source": "Grihyasutras · Brihadaranyaka Upanishad"
+  },
+  {
+    "id": "t16",
+    "title": "Atithi Devo Bhava",
+    "title_hi": "अतिथि देवो भव",
+    "subtitle": "Hospitality as Sacred Duty",
+    "subtitle_hi": "निःस्वार्थ सेवा एवं सत्कार",
+    "short_story": "Treating the unexpected guest with dignity turns ordinary homes into sanctuaries of generosity.",
+    "short_story_hi": "बिना तिथि बताए आए अतिथि का हृदय से सत्कार करना भारतीय संस्कृति की पहचान है।",
+    "historical_origin": "Taittiriya Upanishad 1.11.2 — convocation address to graduating students before entering society.",
+    "historical_origin_hi": "तैत्तिरीय उपनिषद् के शिक्षावल्ली उपदेश में इसका वर्णन है।",
+    "scientific_logic": "Prosocial generosity triggers oxytocin release and builds high-trust community resilience.",
+    "scientific_logic_hi": "निःस्वार्थ सत्कार सामाजिक विश्वास और मानसिक प्रसन्नता को बढ़ाता है।",
+    "linked_scripture_id": "upanishads",
+    "tags": [
+      "respect",
+      "community",
+      "dharma"
+    ],
+    "category": "Custom",
+    "source": "Taittiriya Upanishad 1.11.2"
   }
 ]
