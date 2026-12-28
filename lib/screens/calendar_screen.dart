@@ -3,7 +3,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../data/data_service.dart';
 import '../data/prefs_service.dart';
+import '../models/abhijit_muhurta.dart';
+import '../models/brahma_muhurta.dart';
+import '../models/choghadiya.dart';
+import '../models/ekadashi_parana.dart';
 import '../models/models.dart';
+import '../models/nakshatra_pada.dart';
+import '../models/panchang_engine.dart';
+import '../models/rahu_kaal_helper.dart';
+import '../services/sadhana_service.dart';
+import '../theme.dart';
+import '../widgets/glass_components.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -21,18 +31,61 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.initState();
     _selectedDate = DateTime.now();
     _selectedRegion = PrefsService.region;
+    SadhanaService.recordActivity('panchang', punyaReward: 6);
   }
 
   @override
   Widget build(BuildContext context) {
     final ds = DataService();
-    final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
-    final panchang = ds.getPanchangForDate(dateStr);
+    final palette = AppTheme.glassPalette(context);
+    final panchang = ds.getPanchangOrCompute(
+      _selectedDate,
+      region: _selectedRegion,
+    );
+    final sunTimes = PanchangEngine.estimateSunriseSunset(
+      _selectedDate,
+      region: _selectedRegion,
+    );
+    final choghadiyaList = ChoghadiyaCalculator.calculateDayChoghadiya(
+      date: _selectedDate,
+      sunrise: sunTimes.sunrise,
+      sunset: sunTimes.sunset,
+    );
+    final rahuWindow = RahuKaalHelper.calculate(
+      date: _selectedDate,
+      sunrise: sunTimes.sunrise,
+      sunset: sunTimes.sunset,
+    );
+    final abhijit = AbhijitMuhurtaCalculator.calculate(
+      sunrise: sunTimes.sunrise,
+      sunset: sunTimes.sunset,
+      weekday: _selectedDate.weekday,
+    );
+    final brahma = BrahmaMuhurtaCalculator.calculate(sunTimes.sunrise);
+    final nakPada = NakshatraPada.calculate(panchang.moonLon);
+    final isEkadashi = panchang.tithiName == 'Ekadashi';
+    final nextSunrise = PanchangEngine.estimateSunriseSunset(
+      _selectedDate.add(const Duration(days: 1)),
+      region: _selectedRegion,
+    ).sunrise;
+    final paranaWindow = isEkadashi
+        ? EkadashiParanaWindow(
+            paranaStart: nextSunrise.add(const Duration(minutes: 5)),
+            paranaEnd: nextSunrise.add(const Duration(hours: 2, minutes: 35)),
+            fastingDayName: panchang.tithi,
+          )
+        : null;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('PANCHANG CALENDAR'),
+        title: const Text('PANCHANG & MUHURTA'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.today_rounded),
+            tooltip: 'Jump to Today',
+            onPressed: () => setState(() => _selectedDate = DateTime.now()),
+          ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.location_on_outlined),
             tooltip: 'Select Region',
@@ -59,113 +112,215 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ],
       ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 108),
         child: Column(
           children: [
-            // Calendar Month Navigation & Date Picker
-            Container(
-              color: Theme.of(context).colorScheme.surface,
-              padding: const EdgeInsets.symmetric(vertical: 8),
+            GlassCard(
+              margin: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
               child: CalendarDatePicker(
                 initialDate: _selectedDate,
                 firstDate: DateTime(2024, 1, 1),
-                lastDate: DateTime(2030, 12, 31),
-                onDateChanged: (date) {
-                  setState(() => _selectedDate = date);
-                },
+                lastDate: DateTime(2035, 12, 31),
+                onDateChanged: (date) => setState(() => _selectedDate = date),
               ),
             ),
-            const Divider(height: 1),
 
-            // Region Indicator Badge
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 8.0,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Selected Date: ${DateFormat('EEEE, d MMMM yyyy').format(_selectedDate)}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      DateFormat('EEEE, d MMMM yyyy').format(_selectedDate),
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        color: palette.textPrimary,
+                      ),
+                    ),
                   ),
-                  Chip(
-                    avatar: const Icon(
-                      Icons.place,
-                      size: 14,
-                      color: Colors.amber,
-                    ),
-                    label: Text(
-                      _selectedRegion,
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                    padding: EdgeInsets.zero,
+                  GlassPill(
+                    label: _selectedRegion,
+                    icon: Icons.place_outlined,
+                    accentColor: palette.accentGold,
                   ),
                 ],
               ),
             ),
 
-            // Detailed Panchang View
-            if (panchang != null)
-              _FullPanchangExpander(panchang: panchang)
-            else
-              Card(
-                margin: const EdgeInsets.all(16),
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.calendar_today,
-                        size: 48,
-                        color: Colors.amber,
+            _FullPanchangGlassCard(
+              panchang: panchang,
+              nakPada: nakPada,
+              sunTimes: sunTimes,
+              brahma: brahma,
+              abhijit: abhijit,
+              rahuWindow: rahuWindow,
+              isToday: _isSameDay(_selectedDate, DateTime.now()),
+            ),
+
+            if (paranaWindow != null)
+              GlassCard(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                tintColor: palette.auspiciousGreen,
+                child: Row(
+                  children: [
+                    Icon(Icons.spa, color: palette.auspiciousGreen),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${paranaWindow.fastingDayName} Fasting & Parana',
+                            style: GoogleFonts.cinzel(
+                              fontWeight: FontWeight.bold,
+                              color: palette.auspiciousGreen,
+                            ),
+                          ),
+                          Text(
+                            'Next-day Dwadashi Parana window: ${paranaWindow.formattedRange}',
+                            style: GoogleFonts.outfit(
+                              fontSize: 13,
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
+                    ),
+                  ],
+                ),
+              ),
+
+            // 8-Period Daytime Choghadiya Timeline
+            GlassCard(
+              margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
                       Text(
-                        'Panchang for ${DateFormat('d MMMM yyyy').format(_selectedDate)}',
+                        'Day Choghadiya Timeline',
                         style: GoogleFonts.cinzel(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          color: palette.accentGold,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Detailed ephemeris calculation for this date requires the upcoming year data pack.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      Text(
+                        'Sunrise ${_fmt(sunTimes.sunrise)} • Sunset ${_fmt(sunTimes.sunset)}',
+                        style: GoogleFonts.outfit(
+                          fontSize: 11,
+                          color: palette.textSecondary,
+                        ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  ...choghadiyaList.map((period) {
+                    final color = period.nature == ChoghadiyaNature.auspicious
+                        ? palette.auspiciousGreen
+                        : period.nature == ChoghadiyaNature.neutral
+                            ? palette.accentGold
+                            : palette.alertCrimson;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: color.withValues(alpha: 0.12),
+                        border: Border.all(
+                          color: color.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: color,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${period.name} (${period.rulingPlanet})',
+                              style: GoogleFonts.outfit(
+                                fontWeight: FontWeight.w600,
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${period.startTime} - ${period.endTime}',
+                            style: GoogleFonts.outfit(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: color,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
               ),
+            ),
           ],
         ),
       ),
     );
   }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  String _fmt(DateTime dt) =>
+      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 }
 
-class _FullPanchangExpander extends StatelessWidget {
+class _FullPanchangGlassCard extends StatelessWidget {
   final PanchangDay panchang;
+  final NakshatraPada nakPada;
+  final SunriseSunsetTimes sunTimes;
+  final Map<String, dynamic> brahma;
+  final Map<String, dynamic> abhijit;
+  final RahuKaalWindow rahuWindow;
+  final bool isToday;
 
-  const _FullPanchangExpander({required this.panchang});
+  const _FullPanchangGlassCard({
+    required this.panchang,
+    required this.nakPada,
+    required this.sunTimes,
+    required this.brahma,
+    required this.abhijit,
+    required this.rahuWindow,
+    required this.isToday,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    final palette = AppTheme.glassPalette(context);
+    final rahuLive = isToday && rahuWindow.isCurrentlyActive();
+    final abhijitOk = (abhijit['isAuspicious'] as bool?) ?? true;
+
+    return GlassCard(
       margin: const EdgeInsets.all(16),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
+      tintColor: palette.accentGold,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -173,173 +328,109 @@ class _FullPanchangExpander extends StatelessWidget {
                       style: GoogleFonts.cinzel(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.secondary,
+                        color: palette.accentGold,
                       ),
                     ),
                     Text(
                       '${panchang.paksha} Paksha • ${panchang.hinduMonth} Masa',
-                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        color: palette.textSecondary,
+                      ),
                     ),
                   ],
                 ),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.amber.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.wb_sunny,
-                    color: Colors.amber,
-                    size: 28,
-                  ),
+              ),
+              if (rahuLive)
+                GlassPill(
+                  label: 'Rahu Kaal Active',
+                  icon: Icons.warning_amber_rounded,
+                  accentColor: palette.alertCrimson,
                 ),
-              ],
-            ),
-
-            if (panchang.special.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: panchang.special
-                    .map(
-                      (s) => Chip(
-                        backgroundColor: Colors.amber.withValues(alpha: 0.2),
-                        label: Text(
-                          s,
-                          style: const TextStyle(
-                            color: Colors.amber,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
             ],
-
-            const Divider(height: 28),
-
-            // Grid of Attributes
-            Text(
-              'CORE PANCHANG ELEMENTS',
-              style: GoogleFonts.cinzel(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-              ),
-            ),
+          ),
+          if (panchang.special.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _buildDetailRow(
-              context,
-              'Tithi Name',
-              panchang.tithiName,
-              Icons.brightness_6,
-            ),
-            _buildDetailRow(
-              context,
-              'Nakshatra',
-              panchang.nakshatra,
-              Icons.star_outline,
-            ),
-            _buildDetailRow(
-              context,
-              'Yoga',
-              panchang.yoga,
-              Icons.self_improvement,
-            ),
-            _buildDetailRow(context, 'Karan', panchang.karan, Icons.timelapse),
-
-            const Divider(height: 28),
-
-            // Auspicious & Inauspicious Muhurtas
-            Text(
-              'MUHURTA & TIMINGS',
-              style: GoogleFonts.cinzel(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildDetailRow(
-              context,
-              'Rahu Kaal (Inauspicious)',
-              panchang.rahuKaal,
-              Icons.warning_amber_rounded,
-              isAlert: true,
-            ),
-            _buildDetailRow(
-              context,
-              'Abhijit Muhurta (Auspicious)',
-              panchang.abhijitMuhurta,
-              Icons.check_circle_outline,
-              isGood: true,
-            ),
-
-            const Divider(height: 28),
-
-            // Solar & Lunar Ephemeris
-            Text(
-              'ASTRONOMICAL COORDINATES',
-              style: GoogleFonts.cinzel(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildDetailRow(
-              context,
-              'Sun Longitude',
-              '${panchang.sunLon.toStringAsFixed(2)}°',
-              Icons.wb_sunny_outlined,
-            ),
-            _buildDetailRow(
-              context,
-              'Moon Longitude',
-              '${panchang.moonLon.toStringAsFixed(2)}°',
-              Icons.nightlight_round,
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: panchang.special
+                  .map(
+                    (s) => GlassPill(
+                      label: s,
+                      icon: Icons.auto_awesome,
+                      accentColor: palette.accentSaffron,
+                    ),
+                  )
+                  .toList(),
             ),
           ],
-        ),
+          const Divider(height: 24),
+          _row(
+            palette,
+            'Nakshatra & Pada',
+            '${nakPada.nakshatraName} (Pada ${nakPada.pada})',
+          ),
+          _row(palette, 'Yoga', panchang.yoga),
+          _row(palette, 'Karana', panchang.karan),
+          _row(
+            palette,
+            'Brahma Muhurta',
+            '${brahma['startTime']} - ${brahma['endTime']}',
+            valueColor: palette.auspiciousGreen,
+          ),
+          _row(
+            palette,
+            'Abhijit Muhurta',
+            abhijitOk
+                ? '${abhijit['startTime']} - ${abhijit['endTime']}'
+                : '${abhijit['startTime']} - ${abhijit['endTime']} (Wed Blocked)',
+            valueColor:
+                abhijitOk ? palette.auspiciousGreen : palette.alertCrimson,
+          ),
+          _row(
+            palette,
+            'Rahu Kaal',
+            rahuWindow.formattedRange,
+            valueColor: palette.alertCrimson,
+          ),
+          _row(
+            palette,
+            'Solar / Lunar Long.',
+            'Sun ${panchang.sunLon.toStringAsFixed(1)}° • Moon ${panchang.moonLon.toStringAsFixed(1)}°',
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildDetailRow(
-    BuildContext context,
+  Widget _row(
+    GlassPalette palette,
     String label,
-    String value,
-    IconData icon, {
-    bool isAlert = false,
-    bool isGood = false,
+    String value, {
+    Color? valueColor,
   }) {
-    Color valueColor = Colors.white;
-    if (isAlert) valueColor = Colors.redAccent;
-    if (isGood) valueColor = Colors.greenAccent;
-
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(
-            icon,
-            size: 18,
-            color: isAlert
-                ? Colors.redAccent
-                : (isGood ? Colors.greenAccent : Colors.amber),
-          ),
-          const SizedBox(width: 12),
-          Text(label, style: const TextStyle(fontSize: 14, color: Colors.grey)),
-          const Spacer(),
           Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: valueColor,
+            label,
+            style: GoogleFonts.outfit(
+              fontSize: 13,
+              color: palette.textSecondary,
+            ),
+          ),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: GoogleFonts.outfit(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: valueColor ?? palette.textPrimary,
+              ),
             ),
           ),
         ],

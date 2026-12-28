@@ -1,30 +1,37 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'data/data_service.dart';
 import 'data/prefs_service.dart';
-import 'theme.dart';
-import 'screens/home_screen.dart';
 import 'screens/calendar_screen.dart';
-import 'screens/library_screen.dart';
-import 'screens/drive_pdf_screen.dart';
 import 'screens/detail_sheets.dart';
+import 'screens/drive_pdf_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/library_screen.dart';
+import 'screens/sadhana_screen.dart';
+import 'services/notification_service.dart';
+import 'services/sadhana_service.dart';
+import 'theme.dart';
+import 'widgets/glass_components.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await PrefsService.init();
+  await NotificationService.init(requestPermissions: true);
   runApp(const DharmaDailyApp());
 }
 
 class DharmaDailyApp extends StatefulWidget {
   const DharmaDailyApp({super.key});
 
-  static _DharmaDailyAppState? of(BuildContext context) =>
-      context.findAncestorStateOfType<_DharmaDailyAppState>();
+  static DharmaDailyAppState? of(BuildContext context) =>
+      context.findAncestorStateOfType<DharmaDailyAppState>();
 
   @override
-  State<DharmaDailyApp> createState() => _DharmaDailyAppState();
+  State<DharmaDailyApp> createState() => DharmaDailyAppState();
 }
 
-class _DharmaDailyAppState extends State<DharmaDailyApp> {
+class DharmaDailyAppState extends State<DharmaDailyApp> {
   late ThemeMode _themeMode;
 
   @override
@@ -61,13 +68,15 @@ class _DharmaDailyAppState extends State<DharmaDailyApp> {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
-      home: const MainNavigationScreen(),
+      home: MainNavigationScreen(onThemeChanged: setThemeMode),
     );
   }
 }
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
+  final ValueChanged<ThemeMode> onThemeChanged;
+
+  const MainNavigationScreen({super.key, required this.onThemeChanged});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -85,12 +94,31 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       HomeScreen(onNavigateTab: _onNavigateTab),
       const CalendarScreen(),
       const LibraryScreen(),
+      SadhanaScreen(onThemeChanged: widget.onThemeChanged),
     ];
     _loadData();
   }
 
   Future<void> _loadData() async {
-    await DataService().loadAllData();
+    final ds = DataService();
+    await ds.loadAllData();
+
+    // Schedule 5-6 hour Verse Time Pulse & daily Sadhana notifications
+    final todayPanchang = ds.getPanchangOrCompute(
+      DateTime.now(),
+      region: PrefsService.region,
+    );
+    await NotificationService.scheduleAllHooks(
+      intervalHours: PrefsService.versePulseIntervalHours,
+      versePulseEnabled: PrefsService.shlokaAlert,
+      panchangEnabled: PrefsService.panchangAlert,
+      eveningSadhanaEnabled: PrefsService.eveningReminderAlert,
+      festivalEnabled: PrefsService.festivalAlert,
+      versePool: ds.allWisdomVerses,
+      todayPanchang: todayPanchang,
+      streakCount: SadhanaService.getStreakCount(),
+    );
+
     if (mounted) {
       setState(() => _isLoading = false);
     }
@@ -102,207 +130,298 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppTheme.glassPalette(context);
+
     if (_isLoading) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Image.asset(
-                  'assets/images/app_logo.png',
-                  width: 140,
-                  height: 140,
-                  fit: BoxFit.cover,
-                ),
+      return CelestialBackdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Center(
+            child: GlassCard(
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+              tintColor: palette.accentSaffron,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      'assets/images/app_logo.png',
+                      width: 112,
+                      height: 112,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  CircularProgressIndicator(color: palette.accentGold),
+                  const SizedBox(height: 14),
+                  Text(
+                    'DHARMA DAILY',
+                    style: GoogleFonts.cinzel(
+                      color: palette.accentGold,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Awakening sacred offline library...',
+                    style: GoogleFonts.outfit(
+                      color: palette.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              const CircularProgressIndicator(color: Colors.amber),
-              const SizedBox(height: 16),
-              Text(
-                'Loading Dharma Daily...',
-                style: TextStyle(
-                  color: Colors.amber.shade200,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      drawer: Drawer(
-        child: Container(
-          color: const Color(0xFF131314),
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              DrawerHeader(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF2C1400), Color(0xFF1A0A00)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/images/app_logo.png',
-                            width: 48,
-                            height: 48,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'DHARMA DAILY',
-                              style: TextStyle(
-                                color: Colors.amber,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                            Text(
-                              '॥ धर्मो रक्षति रक्षितः ॥',
-                              style: TextStyle(
-                                color: Colors.amberAccent,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
+    return CelestialBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        drawer: _buildGlassDrawer(context, palette),
+        body: IndexedStack(index: _currentIndex, children: _screens),
+        bottomNavigationBar: FloatingGlassNavDock(
+          currentIndex: _currentIndex,
+          onTap: _onNavigateTab,
+          items: const [
+            GlassNavItem(
+              icon: Icons.wb_sunny_outlined,
+              activeIcon: Icons.wb_sunny_rounded,
+              label: 'Today',
+            ),
+            GlassNavItem(
+              icon: Icons.calendar_month_outlined,
+              activeIcon: Icons.calendar_month_rounded,
+              label: 'Panchang',
+            ),
+            GlassNavItem(
+              icon: Icons.auto_stories_outlined,
+              activeIcon: Icons.auto_stories_rounded,
+              label: 'Library',
+            ),
+            GlassNavItem(
+              icon: Icons.spa_outlined,
+              activeIcon: Icons.spa_rounded,
+              label: 'Sadhana',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassDrawer(BuildContext context, GlassPalette palette) {
+    final streak = SadhanaService.getStreakCount();
+    final themeIndex = PrefsService.themeModeIndex;
+
+    return Drawer(
+      backgroundColor: Colors.transparent,
+      child: ClipRRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  palette.backgroundGradient[1].withValues(alpha: 0.90),
+                  palette.backgroundGradient.first.withValues(alpha: 0.95),
+                ],
+              ),
+              border: Border(
+                right: BorderSide(color: palette.glassBorder, width: 1),
+              ),
+            ),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                DrawerHeader(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        palette.accentSaffron.withValues(alpha: 0.25),
+                        palette.accentGold.withValues(alpha: 0.08),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Vedic Panchang & Sacred Literature Reader',
-                      style: TextStyle(color: Colors.grey, fontSize: 11),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.asset(
+                              'assets/images/app_logo.png',
+                              width: 48,
+                              height: 48,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'DHARMA DAILY',
+                                  style: GoogleFonts.cinzel(
+                                    color: palette.accentGold,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                Text(
+                                  '॥ धर्मो रक्षति रक्षितः ॥',
+                                  style: GoogleFonts.notoSansDevanagari(
+                                    color: palette.textSecondary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      GlassPill(
+                        label:
+                            '$streak Day Streak • ${PrefsService.punyaPoints} Punya',
+                        icon: Icons.local_fire_department_rounded,
+                        accentColor: palette.accentSaffron,
+                      ),
+                    ],
+                  ),
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.wb_sunny_outlined,
+                  title: 'Today Dashboard',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _onNavigateTab(0);
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.calendar_month_outlined,
+                  title: 'Panchang & Choghadiya',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _onNavigateTab(1);
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.auto_stories_outlined,
+                  title: 'Scriptures, Vedas & Stotras',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _onNavigateTab(2);
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.spa_outlined,
+                  title: '108 Japa Mala & Sadhana',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _onNavigateTab(3);
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.cloud_download_outlined,
+                  title: 'Cloud PDF Vault (Vedas/Purans)',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DriveLibraryScreen(),
+                      ),
+                    );
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.notifications_active_outlined,
+                  title: '5–6h Verse Pulse Settings',
+                  onTap: () {
+                    Navigator.pop(context);
+                    showNotificationSheet(context);
+                  },
+                ),
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    'Frost Glass Theme',
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: palette.textSecondary,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.home_outlined, color: Colors.amber),
-                title: const Text(
-                  'Home Dashboard',
-                  style: TextStyle(color: Colors.white),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Wrap(
+                    spacing: 6,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Dark'),
+                        selected: themeIndex == 1,
+                        onSelected: (_) =>
+                            widget.onThemeChanged(ThemeMode.dark),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Light'),
+                        selected: themeIndex == 2,
+                        onSelected: (_) =>
+                            widget.onThemeChanged(ThemeMode.light),
+                      ),
+                      ChoiceChip(
+                        label: const Text('System'),
+                        selected: themeIndex == 0,
+                        onSelected: (_) =>
+                            widget.onThemeChanged(ThemeMode.system),
+                      ),
+                    ],
+                  ),
                 ),
-                onTap: () {
-                  Navigator.pop(context);
-                  _onNavigateTab(0);
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.calendar_month_outlined,
-                  color: Colors.amber,
-                ),
-                title: const Text(
-                  'Panchang Calendar 2026',
-                  style: TextStyle(color: Colors.white),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  _onNavigateTab(1);
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.auto_stories_outlined,
-                  color: Colors.amber,
-                ),
-                title: const Text(
-                  'Sacred Scriptures & Vedas',
-                  style: TextStyle(color: Colors.white),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  _onNavigateTab(2);
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.cloud_download_outlined,
-                  color: Colors.amber,
-                ),
-                title: const Text(
-                  'Google Drive PDF Reader',
-                  style: TextStyle(color: Colors.white),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const DriveLibraryScreen(),
-                    ),
-                  );
-                },
-              ),
-              const Divider(color: Colors.white24),
-              ListTile(
-                leading: const Icon(
-                  Icons.notifications_active_outlined,
-                  color: Colors.amber,
-                ),
-                title: const Text(
-                  'Spiritual Reminders & Alerts',
-                  style: TextStyle(color: Colors.white),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  showNotificationSheet(context);
-                },
-              ),
-              const Divider(color: Colors.white24),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(
-                  'Dharma Daily v1.0.0 • 100% Offline Vedic App',
-                  style: TextStyle(color: Colors.grey, fontSize: 11),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-      body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month),
-            label: 'Panchang',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.auto_stories_outlined),
-            activeIcon: Icon(Icons.auto_stories),
-            label: 'Library',
-          ),
-        ],
+    );
+  }
+
+  Widget _drawerTile(
+    GlassPalette palette, {
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Icon(icon, color: palette.accentGold),
+      title: Text(
+        title,
+        style: GoogleFonts.outfit(color: palette.textPrimary),
       ),
+      onTap: onTap,
     );
   }
 }

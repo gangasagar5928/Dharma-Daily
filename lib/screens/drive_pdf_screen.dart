@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:path_provider/path_provider.dart';
-import 'dart:convert';
+import '../theme.dart';
+import '../widgets/glass_components.dart';
 
 // ─── Drive Source Model ────────────────────────────────────────────────────────
 class DriveSource {
@@ -524,34 +526,35 @@ class _DriveLibraryScreenState extends State<DriveLibraryScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0D0D0D),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1A0A00),
-        title: const Text(
-          'Sacred Literature',
-          style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
+    final palette = AppTheme.glassPalette(context);
+    return CelestialBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: const Text('SACRED PDF VAULT'),
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: palette.accentGold,
+            unselectedLabelColor: palette.textSecondary,
+            indicatorColor: palette.accentGold,
+            tabs: const [
+              Tab(text: 'वेद (Vedas)'),
+              Tab(text: 'पुराण (Puranas)'),
+            ],
+          ),
         ),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: Colors.amber,
-          unselectedLabelColor: Colors.amber.withValues(alpha: 0.54),
-          indicatorColor: Colors.amber,
-          tabs: const [
-            Tab(text: 'वेद (Vedas)'),
-            Tab(text: 'पुराण (Puranas)'),
-          ],
-        ),
+        body: !_isLoaded
+            ? Center(
+                child: CircularProgressIndicator(color: palette.accentGold),
+              )
+            : TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildList(_service.vedas),
+                  _buildList(_service.puranas),
+                ],
+              ),
       ),
-      body: !_isLoaded
-          ? const Center(child: CircularProgressIndicator(color: Colors.amber))
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildList(_service.vedas),
-                _buildList(_service.puranas),
-              ],
-            ),
     );
   }
 
@@ -588,17 +591,12 @@ class _SourceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: const Color(0xFF1A0A00),
+    final palette = AppTheme.glassPalette(context);
+    return GlassCard(
       margin: const EdgeInsets.symmetric(vertical: 6),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isCached
-              ? Colors.amber.withValues(alpha: 0.5)
-              : Colors.amber.withValues(alpha: 0.15),
-        ),
-      ),
+      padding: EdgeInsets.zero,
+      tintColor: isCached ? palette.auspiciousGreen : palette.accentGold,
+      onTap: onTap,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Container(
@@ -606,37 +604,38 @@ class _SourceCard extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.amber.withValues(alpha: 0.1),
-            border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+            color: (isCached ? palette.auspiciousGreen : palette.accentGold)
+                .withValues(alpha: 0.14),
+            border: Border.all(
+              color: (isCached ? palette.auspiciousGreen : palette.accentGold)
+                  .withValues(alpha: 0.4),
+            ),
           ),
           child: Icon(
             isCached ? Icons.check_circle_outline : Icons.picture_as_pdf,
-            color: isCached ? Colors.greenAccent : Colors.amber,
+            color: isCached ? palette.auspiciousGreen : palette.accentGold,
             size: 22,
           ),
         ),
         title: Text(
           source.name,
-          style: const TextStyle(
-            color: Colors.amber,
+          style: TextStyle(
+            color: palette.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 15,
           ),
         ),
         subtitle: Text(
-          isCached ? '✓ Cached locally' : source.nameEn,
+          isCached ? '✓ Cached offline' : source.nameEn,
           style: TextStyle(
-            color: isCached
-                ? Colors.greenAccent.withValues(alpha: 0.8)
-                : Colors.amber.withValues(alpha: 0.54),
+            color: isCached ? palette.auspiciousGreen : palette.textSecondary,
             fontSize: 12,
           ),
         ),
         trailing: Icon(
           Icons.chevron_right,
-          color: Colors.amber.withValues(alpha: 0.5),
+          color: palette.accentGold,
         ),
-        onTap: onTap,
       ),
     );
   }

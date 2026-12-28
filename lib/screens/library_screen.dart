@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../data/bookmark_export_service.dart';
 import '../data/data_service.dart';
+import '../data/prefs_service.dart';
+import '../models/devanagari_search.dart';
 import '../models/models.dart';
+import '../models/regional_festival.dart';
+import '../theme.dart';
+import '../widgets/glass_components.dart';
 import 'detail_sheets.dart';
 import 'drive_pdf_screen.dart';
 
@@ -21,7 +28,7 @@ class _LibraryScreenState extends State<LibraryScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -30,47 +37,92 @@ class _LibraryScreenState extends State<LibraryScreen>
     super.dispose();
   }
 
+  bool _matchesQuery(String text) {
+    if (_searchQuery.isEmpty) return true;
+    return text.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+        DevanagariSearch.matches(text, _searchQuery);
+  }
+
   @override
   Widget build(BuildContext context) {
     final ds = DataService();
+    final palette = AppTheme.glassPalette(context);
 
     final filteredScriptures = ds.scriptures.where((s) {
-      final matchesSearch =
-          s.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              s.subtitle.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              s.author.toLowerCase().contains(_searchQuery.toLowerCase());
-      return matchesSearch;
+      return _matchesQuery(s.title) ||
+          _matchesQuery(s.subtitle) ||
+          _matchesQuery(s.author) ||
+          s.flatVerses.any(
+            (v) =>
+                DevanagariSearch.matches(v.sanskrit, _searchQuery) ||
+                v.translation
+                    .toLowerCase()
+                    .contains(_searchQuery.toLowerCase()),
+          );
     }).toList();
 
     final filteredVedas = ds.vedas.where((v) {
-      return v.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          v.nameHi.contains(_searchQuery) ||
-          v.subtitle.toLowerCase().contains(_searchQuery.toLowerCase());
+      return _matchesQuery(v.name) ||
+          _matchesQuery(v.nameHi) ||
+          _matchesQuery(v.subtitle);
     }).toList();
 
     final filteredPuranas = ds.puranas.where((p) {
-      return p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          p.subtitle.toLowerCase().contains(_searchQuery.toLowerCase());
+      return _matchesQuery(p.name) || _matchesQuery(p.subtitle);
+    }).toList();
+
+    final filteredStotras = ds.stotras.where((st) {
+      return _matchesQuery(st.title) ||
+          _matchesQuery(st.titleHi) ||
+          _matchesQuery(st.deity) ||
+          _matchesQuery(st.category);
     }).toList();
 
     final filteredTraditions = ds.traditions.where((t) {
-      final matchesSearch =
-          t.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              t.titleHi.contains(_searchQuery) ||
-              t.subtitle.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              t.category.toLowerCase().contains(_searchQuery.toLowerCase());
+      final matchesText = _matchesQuery(t.title) ||
+          _matchesQuery(t.titleHi) ||
+          _matchesQuery(t.subtitle) ||
+          _matchesQuery(t.category);
       final matchesCat =
           _selectedCategory == 'All' || t.category == _selectedCategory;
-      return matchesSearch && matchesCat;
+      return matchesText && matchesCat;
     }).toList();
 
+    final lastId = PrefsService.getLastReadScripture();
+    final lastScripture = ds.scriptures.isNotEmpty
+        ? ds.scriptures.firstWhere(
+            (s) => s.id == lastId,
+            orElse: () => ds.scriptures.first,
+          )
+        : null;
+
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('DHARMA LIBRARY'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.cloud_download, color: Colors.amber),
-            tooltip: 'Google Drive PDF Reader',
+            icon: Icon(Icons.ios_share_rounded, color: palette.accentGold),
+            tooltip: 'Export Bookmarks JSON',
+            onPressed: () {
+              final jsonOut = BookmarkExportService.exportToJson(
+                verses: PrefsService.bookmarkedVerses,
+                traditions: PrefsService.favoriteTraditions,
+                userRegion: PrefsService.region,
+              );
+              Clipboard.setData(ClipboardData(text: jsonOut));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Exported ${PrefsService.bookmarkedVerses.length} bookmarks JSON to clipboard',
+                  ),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: Icon(Icons.cloud_download, color: palette.accentGold),
+            tooltip: 'Google Drive PDF Vault',
             onPressed: () {
               Navigator.push(
                 context,
@@ -82,59 +134,58 @@ class _LibraryScreenState extends State<LibraryScreen>
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          indicatorColor: Colors.amber,
-          labelColor: Colors.amber,
-          unselectedLabelColor: Colors.grey,
-          labelStyle: GoogleFonts.cinzel(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          indicatorColor: palette.accentGold,
+          labelColor: palette.accentGold,
+          unselectedLabelColor: palette.textSecondary,
+          labelStyle:
+              GoogleFonts.cinzel(fontWeight: FontWeight.bold, fontSize: 13),
           tabs: const [
             Tab(text: 'Scriptures'),
             Tab(text: 'चार वेद (Vedas)'),
-            Tab(text: 'अष्टादश पुराण (Purans)'),
-            Tab(text: 'Traditions & Rituals'),
+            Tab(text: 'अष्टादश पुराण'),
+            Tab(text: 'Stotras & Aartis'),
+            Tab(text: 'Traditions'),
           ],
         ),
       ),
       body: Column(
         children: [
-          // Search Bar
           Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search scriptures, Vedas, Purans, or traditions...',
-                prefixIcon: const Icon(Icons.search, color: Colors.amber),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            child: GlassCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+              borderRadius: 16,
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText:
+                      'Search Sanskrit (Devanagari), Gita, Vedas, Stotras...',
+                  prefixIcon: Icon(Icons.search, color: palette.accentGold),
+                  border: InputBorder.none,
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () => setState(() => _searchQuery = ''),
+                        )
+                      : null,
                 ),
-                filled: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                onChanged: (val) => setState(() => _searchQuery = val),
               ),
-              onChanged: (val) => setState(() => _searchQuery = val),
             ),
           ),
-
-          // TabBarView Content
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
-                // 1. Scripture List
-                _buildScriptureList(context, filteredScriptures),
-
-                // 2. Vedas List
-                _buildVedasList(context, filteredVedas),
-
-                // 3. Purans List
-                _buildPuransList(context, filteredPuranas),
-
-                // 4. Tradition List
-                _buildTraditionList(context, filteredTraditions),
+                _buildScriptureList(
+                  context,
+                  palette,
+                  filteredScriptures,
+                  lastScripture,
+                ),
+                _buildVedasList(context, palette, filteredVedas),
+                _buildPuransList(context, palette, filteredPuranas),
+                _buildStotrasList(context, palette, filteredStotras),
+                _buildTraditionList(context, palette, filteredTraditions),
               ],
             ),
           ),
@@ -145,198 +196,347 @@ class _LibraryScreenState extends State<LibraryScreen>
 
   Widget _buildScriptureList(
     BuildContext context,
+    GlassPalette palette,
     List<ScriptureItem> scriptures,
+    ScriptureItem? lastScripture,
   ) {
     if (scriptures.isEmpty) {
       return const Center(child: Text('No scriptures match your search.'));
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: scriptures.length,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      itemCount: scriptures.length + (lastScripture != null ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final s = scriptures[index];
-        return Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            leading: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0x26FFC107),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.menu_book, color: Colors.amber, size: 28),
-            ),
-            title: Text(
-              s.title,
-              style: GoogleFonts.cinzel(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        if (lastScripture != null && index == 0) {
+          final ch = PrefsService.getLastReadChapter(lastScripture.id);
+          return GlassCard(
+            tintColor: palette.accentSaffron,
+            onTap: () => showScriptureSheet(context, lastScripture),
+            child: Row(
               children: [
-                const SizedBox(height: 4),
-                Text(
-                  s.subtitle,
-                  style: const TextStyle(color: Colors.amber, fontSize: 13),
+                Icon(Icons.play_circle_fill,
+                    color: palette.accentGold, size: 32),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'CONTINUE READING',
+                        style: GoogleFonts.outfit(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: palette.accentSaffron,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      Text(
+                        '${lastScripture.title} • Chapter $ch',
+                        style: GoogleFonts.cinzel(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '${s.author} • ${s.chapters.length} Chapters • ${s.flatVerses.length} Verses',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
+                Icon(Icons.arrow_forward_ios,
+                    size: 15, color: palette.accentGold),
               ],
             ),
-            trailing: const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Colors.grey,
-            ),
-            onTap: () => showScriptureSheet(context, s),
+          );
+        }
+
+        final s = scriptures[lastScripture != null ? index - 1 : index];
+        return GlassCard(
+          onTap: () => showScriptureSheet(context, s),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: palette.accentGold.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child:
+                    Icon(Icons.menu_book, color: palette.accentGold, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.title,
+                      style: GoogleFonts.cinzel(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      s.subtitle,
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        color: palette.accentGold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${s.author} • ${s.chapters.length} Chapters • ${s.flatVerses.length} Verses',
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: palette.textSecondary),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildVedasList(BuildContext context, List<VedaText> vedas) {
+  Widget _buildVedasList(
+    BuildContext context,
+    GlassPalette palette,
+    List<VedaText> vedas,
+  ) {
     if (vedas.isEmpty) {
       return const Center(child: Text('No Vedas found.'));
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
       itemCount: vedas.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final v = vedas[index];
-        return Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            leading: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0x26FF5722),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.history_edu,
-                color: Colors.deepOrange,
-                size: 28,
-              ),
-            ),
-            title: Text(
-              v.nameHi,
-              style: GoogleFonts.notoSansDevanagari(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.amber,
-              ),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                Text(
-                  v.subtitle,
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+        return GlassCard(
+          tintColor: palette.accentSaffron,
+          onTap: () => showVedaSheet(context, v),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: palette.accentSaffron.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '${v.totalMandalas} मण्डल / काण्ड • ${v.totalSuktas} ऋचाएं (Verses)',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.amberAccent,
-                  ),
+                child: Icon(
+                  Icons.history_edu,
+                  color: palette.accentSaffron,
+                  size: 26,
                 ),
-              ],
-            ),
-            trailing: const Icon(
-              Icons.picture_as_pdf,
-              size: 22,
-              color: Colors.amber,
-            ),
-            onTap: () => showVedaSheet(context, v),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      v.nameHi,
+                      style: GoogleFonts.notoSansDevanagari(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: palette.accentGold,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      v.subtitle,
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${v.sections.length} Suktas • ${v.totalMandalas} मण्डल • ${v.totalSuktas} ऋचाएं',
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: palette.accentSaffron,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: palette.accentGold),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildPuransList(BuildContext context, List<PuranText> puranas) {
+  Widget _buildPuransList(
+    BuildContext context,
+    GlassPalette palette,
+    List<PuranText> puranas,
+  ) {
     if (puranas.isEmpty) {
       return const Center(child: Text('No Purans found.'));
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
       itemCount: puranas.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final p = puranas[index];
-        return Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            leading: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0x269C27B0),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.auto_stories,
-                color: Colors.purpleAccent,
-                size: 28,
-              ),
-            ),
-            title: Text(
-              p.name,
-              style: GoogleFonts.notoSansDevanagari(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                Text(
-                  p.subtitle,
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+        return GlassCard(
+          onTap: () => showPuranSheet(context, p),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: palette.orbSecondary.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '${p.versesCount} श्लोक (Verses)',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.purpleAccent,
-                  ),
+                child: Icon(
+                  Icons.auto_stories,
+                  color: palette.accentGold,
+                  size: 26,
                 ),
-              ],
-            ),
-            trailing: const Icon(
-              Icons.cloud_download,
-              size: 20,
-              color: Colors.purpleAccent,
-            ),
-            onTap: () => showPuranSheet(context, p),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.name,
+                      style: GoogleFonts.notoSansDevanagari(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      p.subtitle,
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      '${p.versesCount} श्लोक • ${p.sections.length} Kathas',
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: palette.accentGold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: palette.textSecondary),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildTraditionList(BuildContext context, List<Tradition> traditions) {
-    final categories = [
-      'All',
-      'Daily Rituals',
-      'Pooja & Upasana',
-      'Vedic Science',
-      'Lifestyle',
-    ];
+  Widget _buildStotrasList(
+    BuildContext context,
+    GlassPalette palette,
+    List<StotraText> stotras,
+  ) {
+    if (stotras.isEmpty) {
+      return const Center(child: Text('No Stotras or Aartis found.'));
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      itemCount: stotras.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final st = stotras[index];
+        return GlassCard(
+          tintColor: palette.accentGold,
+          onTap: () => showStotraSheet(context, st),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: palette.accentGold.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.music_note_rounded,
+                  color: palette.accentGold,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      st.title,
+                      style: GoogleFonts.cinzel(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      '${st.titleHi} • ${st.deity}',
+                      style: GoogleFonts.notoSansDevanagari(
+                        fontSize: 13,
+                        color: palette.accentGold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${st.category} • ${st.verses.length} Verses',
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: palette.accentGold),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTraditionList(
+    BuildContext context,
+    GlassPalette palette,
+    List<Tradition> traditions,
+  ) {
+    final cats = <String>{'All'};
+    for (final t in DataService().traditions) {
+      if (t.category.isNotEmpty) cats.add(t.category);
+    }
+    final categories = cats.toList();
+    final regionalHighlights = RegionalFestivalFilter.getRegionFestivals(
+      PrefsService.region.contains('South')
+          ? IndianRegion.southIndia
+          : PrefsService.region.contains('West') ||
+                  PrefsService.region.contains('Gujarat')
+              ? IndianRegion.westIndia
+              : IndianRegion.northIndia,
+    );
 
     return Column(
       children: [
@@ -354,7 +554,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 child: ChoiceChip(
                   label: Text(cat, style: const TextStyle(fontSize: 12)),
                   selected: isSelected,
-                  selectedColor: Colors.blue.withValues(alpha: 0.3),
+                  selectedColor: palette.accentSaffron.withValues(alpha: 0.32),
                   onSelected: (val) {
                     if (val) setState(() => _selectedCategory = cat);
                   },
@@ -363,81 +563,95 @@ class _LibraryScreenState extends State<LibraryScreen>
             },
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            borderRadius: 14,
+            child: Row(
+              children: [
+                Icon(Icons.place_outlined, size: 16, color: palette.accentGold),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${PrefsService.region}: ${regionalHighlights.join(', ')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         Expanded(
           child: traditions.isEmpty
               ? const Center(child: Text('No traditions found.'))
               : ListView.separated(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
                   itemCount: traditions.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final t = traditions[index];
-                    return Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(16),
-                        leading: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.nature_people_outlined,
-                            color: Colors.blueAccent,
-                            size: 28,
-                          ),
-                        ),
-                        title: Text(
-                          '${t.titleHi} (${t.title})',
-                          style: GoogleFonts.notoSansDevanagari(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 4),
-                            Text(
-                              t.subtitleHi,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey,
+                    return GlassCard(
+                      onTap: () => showTraditionSheet(context, t),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: palette.auspiciousGreen.withValues(
+                                alpha: 0.14,
                               ),
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            const SizedBox(height: 6),
-                            Row(
+                            child: Icon(
+                              Icons.science_outlined,
+                              color: palette.auspiciousGreen,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
+                                Text(
+                                  '${t.titleHi} (${t.title})',
+                                  style: GoogleFonts.notoSansDevanagari(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: palette.textPrimary,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.blue.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(4),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  t.subtitle,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 13,
+                                    color: palette.accentGold,
                                   ),
-                                  child: const Text(
-                                    'द्विभाषी (Hindi & English)',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.blueAccent,
-                                    ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  t.category,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 11,
+                                    color: palette.auspiciousGreen,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
                             ),
-                          ],
-                        ),
-                        trailing: const Icon(
-                          Icons.arrow_forward_ios,
-                          size: 16,
-                          color: Colors.grey,
-                        ),
-                        onTap: () => showTraditionSheet(context, t),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            color: palette.textSecondary,
+                          ),
+                        ],
                       ),
                     );
                   },

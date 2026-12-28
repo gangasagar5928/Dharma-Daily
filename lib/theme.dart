@@ -1,17 +1,98 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+class GlassPalette {
+  final bool isDark;
+  final List<Color> backgroundGradient;
+  final Color orbPrimary;
+  final Color orbSecondary;
+  final Color orbTertiary;
+  final Color glassFillStart;
+  final Color glassFillEnd;
+  final Color glassBorder;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color accentGold;
+  final Color accentSaffron;
+  final Color auspiciousGreen;
+  final Color alertCrimson;
+
+  const GlassPalette({
+    required this.isDark,
+    required this.backgroundGradient,
+    required this.orbPrimary,
+    required this.orbSecondary,
+    required this.orbTertiary,
+    required this.glassFillStart,
+    required this.glassFillEnd,
+    required this.glassBorder,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.accentGold,
+    required this.accentSaffron,
+    required this.auspiciousGreen,
+    required this.alertCrimson,
+  });
+
+  static const GlassPalette dark = GlassPalette(
+    isDark: true,
+    backgroundGradient: [
+      Color(0xFF070914),
+      Color(0xFF120F26),
+      Color(0xFF1A0F1A),
+    ],
+    orbPrimary: Color(0x55FF8F00),
+    orbSecondary: Color(0x446C3CE9),
+    orbTertiary: Color(0x38D9467A),
+    glassFillStart: Color(0x22FFFFFF),
+    glassFillEnd: Color(0x0AFFFFFF),
+    glassBorder: Color(0x36FFFFFF),
+    textPrimary: Color(0xFFF9F7F2),
+    textSecondary: Color(0xFFB8B5C8),
+    accentGold: Color(0xFFFFD166),
+    accentSaffron: Color(0xFFFF8C24),
+    auspiciousGreen: Color(0xFF34D399),
+    alertCrimson: Color(0xFFFB7185),
+  );
+
+  static const GlassPalette light = GlassPalette(
+    isDark: false,
+    backgroundGradient: [
+      Color(0xFFF9F5EC),
+      Color(0xFFFDF7EE),
+      Color(0xFFEDE8F7),
+    ],
+    orbPrimary: Color(0x44FFB347),
+    orbSecondary: Color(0x33A78BFA),
+    orbTertiary: Color(0x33F472B6),
+    glassFillStart: Color(0xCCFFFFFF),
+    glassFillEnd: Color(0x88FFFFFF),
+    glassBorder: Color(0xAAFFFFFF),
+    textPrimary: Color(0xFF1C1829),
+    textSecondary: Color(0xFF5D5772),
+    accentGold: Color(0xFFB45309),
+    accentSaffron: Color(0xFFD84315),
+    auspiciousGreen: Color(0xFF059669),
+    alertCrimson: Color(0xFFE11D48),
+  );
+}
+
 class AppTheme {
-  // Brand Palette
-  static const Color primarySaffron = Color(0xFFE65100);
-  static const Color accentGold = Color(0xFFFFB300);
-  static const Color deepCrimson = Color(0xFF880E4F);
-  static const Color darkBg = Color(0xFF121212);
-  static const Color darkSurface = Color(0xFF1E1E1E);
-  static const Color darkCard = Color(0xFF282828);
-  static const Color lightBg = Color(0xFFFAFAFC);
+  static const Color primarySaffron = Color(0xFFFF8C24);
+  static const Color accentGold = Color(0xFFFFD166);
+  static const Color deepCrimson = Color(0xFFE11D48);
+  static const Color darkBg = Color(0xFF070914);
+  static const Color darkSurface = Color(0xFF121024);
+  static const Color darkCard = Color(0xFF1B1830);
+  static const Color lightBg = Color(0xFFF9F5EC);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightCard = Color(0xFFF3F4F6);
+  static const Color lightCard = Color(0xFFF4EFE6);
+
+  static GlassPalette glassPalette(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? GlassPalette.dark
+        : GlassPalette.light;
+  }
 
   static ThemeData get darkTheme {
     final baseTextTheme = ThemeData.dark().textTheme;
@@ -24,25 +105,29 @@ class AppTheme {
         secondary: accentGold,
         tertiary: deepCrimson,
         surface: darkSurface,
-        onSurface: Colors.white,
+        onSurface: Color(0xFFF9F7F2),
         onPrimary: Colors.white,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: darkSurface,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
         titleTextStyle: GoogleFonts.cinzel(
           color: accentGold,
-          fontSize: 20,
+          fontSize: 19,
           fontWeight: FontWeight.bold,
-          letterSpacing: 1.2,
+          letterSpacing: 1.1,
         ),
         iconTheme: const IconThemeData(color: accentGold),
       ),
       cardTheme: CardThemeData(
-        color: darkCard,
-        elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        color: darkCard.withValues(alpha: 0.72),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        ),
       ),
       textTheme: GoogleFonts.outfitTextTheme(baseTextTheme).copyWith(
         displayLarge: GoogleFonts.cinzel(
@@ -50,80 +135,82 @@ class AppTheme {
           fontWeight: FontWeight.bold,
         ),
         headlineMedium: GoogleFonts.cinzel(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
+          color: const Color(0xFFF9F7F2),
+          fontWeight: FontWeight.w700,
         ),
         titleLarge: GoogleFonts.cinzel(
           color: accentGold,
           fontWeight: FontWeight.w600,
         ),
-        bodyLarge: GoogleFonts.outfit(color: Colors.white70, fontSize: 16),
-        bodyMedium: GoogleFonts.outfit(color: Colors.white60, fontSize: 14),
+        bodyLarge: GoogleFonts.outfit(
+          color: const Color(0xFFE7E4F0),
+          fontSize: 16,
+        ),
+        bodyMedium: GoogleFonts.outfit(
+          color: const Color(0xFFB8B5C8),
+          fontSize: 14,
+        ),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: darkSurface,
-        selectedItemColor: accentGold,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        elevation: 8,
-      ),
+      dividerColor: Colors.white.withValues(alpha: 0.12),
     );
   }
 
   static ThemeData get lightTheme {
     final baseTextTheme = ThemeData.light().textTheme;
+    const ink = Color(0xFF1C1829);
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: lightBg,
       colorScheme: const ColorScheme.light(
-        primary: primarySaffron,
-        secondary: accentGold,
+        primary: Color(0xFFD84315),
+        secondary: Color(0xFFB45309),
         tertiary: deepCrimson,
         surface: lightSurface,
-        onSurface: Colors.black87,
+        onSurface: ink,
         onPrimary: Colors.white,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: lightSurface,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
         titleTextStyle: GoogleFonts.cinzel(
-          color: primarySaffron,
-          fontSize: 20,
+          color: const Color(0xFFD84315),
+          fontSize: 19,
           fontWeight: FontWeight.bold,
-          letterSpacing: 1.2,
+          letterSpacing: 1.1,
         ),
-        iconTheme: const IconThemeData(color: primarySaffron),
+        iconTheme: const IconThemeData(color: Color(0xFFD84315)),
       ),
       cardTheme: CardThemeData(
-        color: lightCard,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        color: lightSurface.withValues(alpha: 0.78),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+        ),
       ),
       textTheme: GoogleFonts.outfitTextTheme(baseTextTheme).copyWith(
         displayLarge: GoogleFonts.cinzel(
-          color: primarySaffron,
+          color: const Color(0xFFD84315),
           fontWeight: FontWeight.bold,
         ),
         headlineMedium: GoogleFonts.cinzel(
-          color: Colors.black87,
-          fontWeight: FontWeight.w600,
+          color: ink,
+          fontWeight: FontWeight.w700,
         ),
         titleLarge: GoogleFonts.cinzel(
-          color: primarySaffron,
+          color: const Color(0xFFB45309),
           fontWeight: FontWeight.w600,
         ),
-        bodyLarge: GoogleFonts.outfit(color: Colors.black87, fontSize: 16),
-        bodyMedium: GoogleFonts.outfit(color: Colors.black54, fontSize: 14),
+        bodyLarge: GoogleFonts.outfit(color: ink, fontSize: 16),
+        bodyMedium: GoogleFonts.outfit(
+          color: const Color(0xFF5D5772),
+          fontSize: 14,
+        ),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: lightSurface,
-        selectedItemColor: primarySaffron,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        elevation: 8,
-      ),
+      dividerColor: Colors.black.withValues(alpha: 0.08),
     );
   }
 }
