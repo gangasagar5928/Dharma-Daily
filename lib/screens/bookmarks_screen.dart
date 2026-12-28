@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../data/bookmark_export_service.dart';
 import '../data/data_service.dart';
 import '../data/prefs_service.dart';
 import '../models/models.dart';
@@ -101,23 +100,25 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         appBar: AppBar(
           title: const Text('SAVED SANCTUARY'),
           actions: [
-            IconButton(
-              icon: Icon(Icons.ios_share_rounded, color: palette.accentGold),
-              tooltip: 'Export JSON',
-              onPressed: () {
-                final out = BookmarkExportService.exportToJson(
-                  verses: PrefsService.bookmarkedVerses,
-                  traditions: PrefsService.favoriteTraditions,
-                  userRegion: PrefsService.region,
-                );
-                Clipboard.setData(ClipboardData(text: out));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Bookmarks JSON copied to clipboard'),
-                  ),
-                );
-              },
-            ),
+            if (savedVerses.isNotEmpty)
+              IconButton(
+                icon: Icon(Icons.copy_all_rounded, color: palette.accentGold),
+                tooltip: 'Copy All Saved Verses',
+                onPressed: () {
+                  final text = savedVerses
+                      .map(
+                        (rv) =>
+                            '${rv.sourceTitle} #${rv.verse.number}\n${rv.verse.sanskrit}\n${rv.verse.translation}',
+                      )
+                      .join('\n\n---\n\n');
+                  Clipboard.setData(ClipboardData(text: text));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Saved verses copied as readable text'),
+                    ),
+                  );
+                },
+              ),
           ],
         ),
         body: Column(

@@ -47,10 +47,31 @@
           "meaning": "The foundational verse of Vedanta. Your deepest identity — the witness, the awareness — is beyond birth and death. Failures, losses, rejections cannot touch it."
         },
         {
+          "num": 22,
+          "sanskrit": "वासांसि जीर्णानि यथा विहाय नवानि गृह्णाति नरोऽपराणि।\nतथा शरीराणि विहाय जीर्णान्यन्यानि संयाति नवानि देही॥",
+          "transliteration": "Vāsāṁsi jīrṇāni yathā vihāya navāni gṛhṇāti naro'parāṇi | tathā śarīrāṇi vihāya jīrṇāny anyāni saṁyāti navāni dehī ||",
+          "translation": "Just as a person casts off worn-out garments and puts on new ones, so does the embodied soul cast off worn-out bodies and enter into new ones.",
+          "meaning": "Transition of the body does not alter the continuity of consciousness."
+        },
+        {
+          "num": 23,
+          "sanskrit": "नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः।\nन चैनं क्लेदयन्त्यापो न शोषयति मारुतः॥",
+          "transliteration": "Nainaṁ chindanti śastrāṇi nainaṁ dahati pāvakaḥ | na cainaṁ kledayanty āpo na śoṣayati mārutaḥ ||",
+          "translation": "Weapons cannot cleave the Self, fire cannot burn it, waters cannot wet it, and wind cannot dry it.",
+          "meaning": "Awareness transcends physical elements and material harm."
+        },
+        {
           "num": 47,
           "sanskrit": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥",
           "translation": "You have a right to perform your actions, but never to the fruits thereof. Let not the fruits of action be your motive, nor let your attachment be to inaction.",
           "meaning": "The most famous verse of the Gita. The original framework for high performance without burnout. Act fully; release the outcome. Not fatalism — freedom from outcome-anxiety while remaining fully engaged."
+        },
+        {
+          "num": 48,
+          "sanskrit": "योगस्थः कुरु कर्माणि सङ्गं त्यक्त्वा धनञ्जय।\nसिद्ध्यसिद्ध्योः समो भूत्वा समत्वं योग उच्यते॥",
+          "transliteration": "Yogasthaḥ kuru karmāṇi saṅgaṁ tyaktvā dhanañjaya | siddhy-asiddhyoḥ samo bhūtvā samatvaṁ yoga ucyate ||",
+          "translation": "Perform your duties established in yoga, O Arjuna, relinquishing attachment and remaining balanced in success and failure. Evenness of mind is called Yoga.",
+          "meaning": "Equanimity in both victory and setback defines true Yoga."
         },
         {
           "num": 55,
@@ -129,6 +150,13 @@
           "sanskrit": "परित्राणाय साधूनां विनाशाय च दुष्कृताम्।\nधर्मसंस्थापनार्थाय सम्भवामि युगे युगे॥",
           "translation": "To protect the virtuous and destroy the wicked, and to firmly establish righteousness — I take birth age after age.",
           "meaning": "Dharma is not destroyed permanently — it is restored, again and again, through those who choose to embody it. In every age, in every context, someone rises."
+        },
+        {
+          "num": 11,
+          "sanskrit": "ये यथा मां प्रपद्यन्ते तांस्तथैव भजाम्यहम्।\nमम वर्त्मानुवर्तन्ते मनुष्याः पार्थ सर्वशः॥",
+          "transliteration": "Ye yathā māṁ prapadyante tāṁs tathaiva bhajāmy aham | mama vartmānuvartante manuṣyāḥ pārtha sarvaśaḥ ||",
+          "translation": "In whatever way people approach Me, in that very way I reciprocate with them. All paths everywhere follow My track, O Arjuna.",
+          "meaning": "Universal inclusivity — sincere devotion is honored regardless of outward path."
         },
         {
           "num": 38,
@@ -291,8 +319,8 @@
       "verses": [
         {
           "num": 32,
-          "sanskrit": "कालोऽस्मि लोकक्षयकृत्प्रवृद्धो\nलोकान्समाहर्तुमिह प्रवृत्तः।",
-          "translation": "I am Time, the great destroyer of worlds, and I have come here to destroy all people.",
+          "sanskrit": "श्रीभगवानुवाच\nकालोऽस्मि लोकक्षयकृत्प्रवृद्धो लोकान्समाहर्तुमिह प्रवृत्तः।\nऋतेऽपि त्वां न भविष्यन्ति सर्वे येऽवस्थिताः प्रत्यनीकेषु योधाः॥",
+          "translation": "The Supreme Lord said: I am mighty Time, the great destroyer of worlds, engaged here in bringing all beings to their end. Even without your action, none of the warriors arrayed in the opposing armies shall survive.",
           "meaning": "The verse quoted by Oppenheimer at the first nuclear test. Time destroys all structures — the question is only whether you align with its purpose or try to resist it. Everything temporary will end."
         },
         {
@@ -435,6 +463,13 @@
           "sanskrit": "अर्जुन उवाच\nनष्टो मोहः स्मृतिर्लब्धा त्वत्प्रसादान्मयाच्युत।\nस्थितोऽस्मि गतसंदेहः करिष्ये वचनं तव॥",
           "translation": "Arjuna said: My illusion is destroyed. By Your grace, O Krishna, I have regained my memory. I am now firm and free from doubt and am prepared to act according to Your instruction.",
           "meaning": "The Gita ends not with renunciation but with decision. Arjuna picks up his bow. The teaching was never about withdrawal — it was about how to act fully, wisely, from the deepest centre of your being."
+        },
+        {
+          "num": 78,
+          "sanskrit": "यत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः।\nतत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम॥",
+          "transliteration": "Yatra yogeśvaraḥ kṛṣṇo yatra pārtho dhanurdharaḥ | tatra śrīr vijayo bhūtir dhruvā nītir matir mama ||",
+          "translation": "Wherever there is Krishna, the Lord of Yoga, and wherever there is Arjuna, the wielder of the bow, there surely abide fortune, victory, prosperity, and steadfast morality — such is my conviction.",
+          "meaning": "Concluding verse of the Gita: vision united with disciplined action brings lasting dharma."
         }
       ]
     }
@@ -926,6 +961,13 @@
         "verses_total": 435,
         "verses": [
           {
+            "ref": "1.3.28",
+            "text": "असतो मा सद्गमय। तमसो मा ज्योतिर्गमय।\nमृत्योर्मामृतं गमय॥",
+            "transliteration": "Asato mā sadgamaya | tamaso mā jyotirgamaya | mṛtyormāmṛtaṁ gamaya ||",
+            "translation": "Lead me from the unreal to the Real; lead me from darkness to Light; lead me from mortality to Immortality.",
+            "meaning": "The Pavamana Mantra — India's foundational prayer for truth, clarity, and fearlessness."
+          },
+          {
             "ref": "1.4.10",
             "text": "अहं ब्रह्मास्मि",
             "translation": "I am Brahman.",
@@ -955,6 +997,48 @@
             "text": "सर्वं खल्विदं ब्रह्म",
             "translation": "All this is indeed Brahman.",
             "meaning": "The third Mahavakya. The divine is not separate from the world — the world IS the divine, in form. The sacred is not in temples and retreats but in everything, everywhere, always."
+          }
+        ]
+      },
+      {
+        "name": "Mundaka Upanishad",
+        "affiliation": "Atharvaveda",
+        "verses_total": 64,
+        "verses": [
+          {
+            "ref": "3.1.6",
+            "text": "सत्यमेव जयते नानृतं सत्येन पन्था विततो देवयानः।\nयेनाक्रमन्त्यृषयो ह्याप्तकामा यत्र तत् सत्यस्य परमं निधानम्॥",
+            "transliteration": "Satyam eva jayate nānṛtaṁ satyena panthā vitato devayānaḥ | yenākramanty ṛṣayo hy āptakāmā yatra tat satyasya paramaṁ nidhānam ||",
+            "translation": "Truth alone triumphs, not falsehood. By truth is laid out the divine path along which fulfilled sages travel to the supreme abode of Truth.",
+            "meaning": "Source of India's national motto \"Satyameva Jayate\"."
+          },
+          {
+            "ref": "2.2.8",
+            "text": "भिद्यते हृदयग्रन्थिश्छिद्यन्ते सर्वसंशयाः।\nक्षीयन्ते चास्य कर्माणि तस्मिन्दृष्टे परावरे॥",
+            "transliteration": "Bhidyate hṛdayagranthiś chidyante sarvasaṁśayāḥ | kṣīyante cāsya karmāṇi tasmin dṛṣṭe parāvare ||",
+            "translation": "The knot of the heart is untied, all doubts are cut asunder, and all binding actions dissolve when That which is both high and near is realized.",
+            "meaning": "Self-realization dissolves deep psychological knots and chronic doubt."
+          }
+        ]
+      },
+      {
+        "name": "Taittiriya Upanishad",
+        "affiliation": "Krishna Yajurveda",
+        "verses_total": 31,
+        "verses": [
+          {
+            "ref": "1.11.1",
+            "text": "सत्यं वद। धर्मं चर। स्वाध्यायान्मा प्रमदः॥",
+            "transliteration": "Satyaṁ vada | dharmaṁ cara | svādhyāyān mā pramadaḥ ||",
+            "translation": "Speak the truth. Practice righteousness (dharma). Do not neglect your daily study and self-reflection.",
+            "meaning": "The ancient Upanishadic convocation charge to graduating students."
+          },
+          {
+            "ref": "1.11.2",
+            "text": "मातृदेवो भव। पितृदेवो भव। आचार्यदेवो भव। अतिथिदेवो भव॥",
+            "transliteration": "Mātṛdevo bhava | pitṛdevo bhava | ācāryadevo bhava | atithidevo bhava ||",
+            "translation": "Revere your mother as divine. Revere your father as divine. Revere your teacher as divine. Revere your guest as divine.",
+            "meaning": "Ethics of gratitude toward parents, mentors, and hospitality."
           }
         ]
       }
@@ -1046,8 +1130,8 @@
     "verses": [
       {
         "num": 2,
-        "text": "जन्तूनां नरजन्म दुर्लभमतः पुंस्त्वं ततो विप्रता\nतस्माद्वैदिकधर्ममार्गपरता विद्वत्त्वमस्मात्परम्।",
-        "translation": "Among living beings, human birth is rare. Among humans, the capacity to seek wisdom is rarer. Among those, actually pursuing it with sincerity is rarest of all.",
+        "text": "जन्तूनां नरजन्म दुर्लभमतः पुंस्त्वं ततो विप्रता\nतस्माद्वैदिकधर्ममार्गपरता विद्वत्त्वमस्मात्परम्।\nआत्मानात्मविवेचनं स्वनुभवो ब्रह्मात्मना संस्थितिः\nमुक्तिर्नो शतजन्मकोटिसुकृतैः पुण्यैर्विना लभ्यते॥",
+        "translation": "For living beings, human birth is rare; rarer still are spiritual capacity, dedication to the Vedic path, scholarship, discrimination between Self and non-Self, direct realization, and abiding in Brahman — liberation is not attained without merit earned across countless births.",
         "meaning": "You already have the rarest gift: a curious mind with access to the entire sum of human knowledge. Most people never realise what they are sitting on. Use it."
       },
       {
@@ -1067,6 +1151,13 @@
         "text": "वदन्तु शास्त्राणि यजन्तु देवान्\nकुर्वन्तु कर्माणि भजन्तु देवताः।\nआत्मैक्यबोधेन विना विमुक्तिर्\nन सिध्यति ब्रह्मशतान्तरेऽपि॥",
         "translation": "Let scriptures be studied, gods worshipped, rituals performed, deities propitiated — without the knowledge of identity with the Self, liberation cannot be achieved even in a hundred lives of Brahma.",
         "meaning": "Shankaracharya is radical: no external practice, however elaborate, produces liberation. Only the direct recognition of one's own nature as pure consciousness achieves it. Rituals prepare the ground; they are not the fruit."
+      },
+      {
+        "num": 31,
+        "text": "मोक्षकारणसामग्र्यां भक्तिरेव गरीयसी।\nस्वस्वरूपानुसन्धानं भक्तिरित्यभिधीयते॥",
+        "transliteration": "Mokṣa-kāraṇa-sāmagryāṁ bhaktir eva garīyasī | svasvarūpānusandhānaṁ bhaktir ity abhidhīyate ||",
+        "translation": "Among all means leading to liberation, devotion (Bhakti) is supreme. Steady inquiry into one's own true nature is called Bhakti.",
+        "meaning": "Shankaracharya unites Jnana and Bhakti: knowing the Self intimately is supreme devotion."
       },
       {
         "num": 251,
@@ -1237,6 +1328,154 @@
         "name": "वामन पुराण",
         "subtitle": "वामनावतार एवं बलि उद्धार कथा",
         "verses_count": 10000
+      }
+    ]
+  },
+  "ashtavakra_gita": {
+    "name": "Ashtavakra Gita",
+    "subtitle": "Dialogue of Sage Ashtavakra & King Janaka",
+    "author": "Maharshi Ashtavakra",
+    "period": "Ancient Vedanta Era",
+    "introduction": "A luminous 20-chapter Advaita Vedanta dialogue on immediate awareness, witness consciousness, and inner freedom.",
+    "verses": [
+      {
+        "num": 4,
+        "text": "यदि देहं पृथक् कृत्य चिति विश्राम्य तिष्ठसि।\nअधुनैव सुखी शान्तो बन्धमुक्तो भविष्यसि॥",
+        "transliteration": "Yadi dehaṁ pṛthak kṛtya citi viśrāmya tiṣṭhasi | adhunaiva sukhī śānto bandhamukto bhaviṣyasi ||",
+        "translation": "If you detach awareness from the body and rest in Pure Consciousness, you become happy, peaceful, and free right this very instant.",
+        "meaning": "Chapter 1, Verse 4 — freedom is immediate recognition, not a distant reward."
+      },
+      {
+        "num": 5,
+        "text": "न त्वं विप्रादिको वर्णो नाश्रमी नाक्षगोचरः।\nअसङ्गोऽसि निराकारो विश्वसाक्षी सुखी भव॥",
+        "transliteration": "Na tvaṁ viprādiko varṇo nāśramī nākṣagocaraḥ | asaṅgo'si nirākāro viśvasākṣī sukhī bhava ||",
+        "translation": "You are neither social label nor stage of life nor object of the senses. You are unattached, formless, the witness of the universe — be happy.",
+        "meaning": "Chapter 1, Verse 5 — reminds the seeker their true self transcends external labels."
+      },
+      {
+        "num": 11,
+        "text": "मुक्ताभिमानी मुक्तो हि बद्धो बद्धाभिमान्यपि।\nकिंवदन्तीह सत्येयं या मतिः सा गतिर्भवेत्॥",
+        "transliteration": "Muktābhimānī mukto hi baddho baddhābhimāny api | kiṁvadantīha satyeyaṁ yā matiḥ sā gatir bhavet ||",
+        "translation": "One who sees oneself as free is free indeed; one who believes oneself bound remains bound. Truly as the mind conceives, so one becomes.",
+        "meaning": "Chapter 1, Verse 11 — mental conviction shapes lived freedom or limitation."
+      },
+      {
+        "num": 15,
+        "text": "निःसङ्गो निष्क्रियोऽसि त्वं स्वप्रकाशो निरञ्जनः।\nअयमेव हि ते बन्धः समाधिमनुतिष्ठसि॥",
+        "transliteration": "Niḥsaṅgo niṣkriyo'si tvaṁ svaprakāśo nirañjanaḥ | ayameva hi te bandhaḥ samādhim anutiṣṭhasi ||",
+        "translation": "You are unattached, actionless, self-luminous, and spotless. Even straining to force meditation becomes your only bondage.",
+        "meaning": "Chapter 1, Verse 15 — points to effortless resting in natural awareness."
+      }
+    ]
+  },
+  "bhaja_govindam": {
+    "name": "Bhaja Govindam (Moha Mudgara)",
+    "subtitle": "The Hammer of Delusion by Adi Shankaracharya",
+    "author": "Adi Shankaracharya",
+    "period": "8th Century CE",
+    "introduction": "A timeless devotional hymn teaching simplicity, good company (Satsanga), and devotion over pride or hollow intellectualism.",
+    "verses": [
+      {
+        "num": 1,
+        "text": "भज गोविन्दं भज गोविन्दं गोविन्दं भज मूढमते।\nसंप्राप्ते सन्निहिते काले न हि न हि रक्षति डुकृञ्करणे॥",
+        "transliteration": "Bhaja govindaṁ bhaja govindaṁ govindaṁ bhaja mūḍhamate | saṁprāpte sannihite kāle na hi na hi rakṣati ḍukṛñ-karaṇe ||",
+        "translation": "Seek Govinda, adore the Divine, O deluded mind! When life's final hour arrives, mere dry rules of grammar will never rescue you.",
+        "meaning": "Verse 1 — bookish pride cannot replace lived devotion and compassion."
+      },
+      {
+        "num": 8,
+        "text": "का ते कान्ता कस्ते पुत्रः संसारोऽयमतीव विचित्रः।\nकस्य त्वं कः कुत आयातस्तत्त्वं चिन्तय तदिह भ्रातः॥",
+        "transliteration": "Kā te kāntā kaste putraḥ saṁsāro'yamatīva vicitraḥ | kasya tvaṁ kaḥ kuta āyātas tattvaṁ cintaya tadiha bhrātaḥ ||",
+        "translation": "Who is truly yours as partner or child in this wondrously fleeting world? Whose are you, where have you come from? Ponder this truth here and now.",
+        "meaning": "Verse 8 — reflection on impermanence inspires clarity rather than clinging."
+      },
+      {
+        "num": 9,
+        "text": "सत्सङ्गत्वे निस्सङ्गत्वं निस्सङ्गत्वे निर्मोहत्वम्।\nनिर्मोहत्वे निश्चलतत्त्वं निश्चलतत्त्वे जीवन्मुक्तिः॥",
+        "transliteration": "Satsaṅgatve nissaṅgatvaṁ nissaṅgatve nirmohatvam | nirmohatve niścalatattvaṁ niścalatattve jīvanmuktiḥ ||",
+        "translation": "From the company of the wise arises non-attachment; from non-attachment, freedom from delusion; from that comes unshakable stillness, and in stillness, living liberation.",
+        "meaning": "Verse 9 — the four-step ladder from Satsanga to Jivanmukti."
+      },
+      {
+        "num": 11,
+        "text": "मा कुरु धनजनयौवनगर्वं हरति निमेषात्कालः सर्वम्।\nमायामयेदमखिलं हित्वा ब्रह्मपदं त्वं प्रविश विदित्वा॥",
+        "transliteration": "Mā kuru dhanajanayauvanagarvaṁ harati nimeṣātkālaḥ sarvam | māyāmayedamakhilaṁ hitvā brahmapadaṁ tvaṁ praviśa viditvā ||",
+        "translation": "Take no pride in wealth, followers, or youth — time sweeps them all away in a blink. Seeing this passing show clearly, enter the serene state of Brahman.",
+        "meaning": "Verse 11 — humility before time frees energy for what lasts."
+      },
+      {
+        "num": 20,
+        "text": "भगवद्गीता किञ्चिदधीता गङ्गाजललवकणिका पीता।\nसकृदपि येन मुरारिसमर्चा क्रियते तस्य यमेन न चर्चा॥",
+        "transliteration": "Bhagavadgītā kiñcidadhītā gaṅgājalalavakaṇikā pītā | sakṛdapi yena murārisamarcā kriyate tasya yamena na carcā ||",
+        "translation": "Even one who studies a little of the Bhagavad Gita sincerely, tastes a drop of sacred Ganga, and worships the Divine with love has no fear of death.",
+        "meaning": "Verse 20 — sincerity even in small daily practice carries immense grace."
+      }
+    ]
+  },
+  "narada_bhakti_sutras": {
+    "name": "Narada Bhakti Sutras",
+    "subtitle": "Classical Aphorisms on Pure Love & Devotion",
+    "author": "Devarshi Narada",
+    "period": "Classical Bhakti Tradition",
+    "introduction": "84 concise Sanskrit sutras defining supreme devotion (Para Bhakti) as unconditional, joyful, and transforming every human relationship.",
+    "sutras": [
+      {
+        "num": 1,
+        "text": "अथातो भक्तिं व्याख्यास्यामः॥",
+        "transliteration": "Athāto bhaktiṁ vyākhyāsyāmaḥ ||",
+        "translation": "Now, therefore, we shall expound the nature of Devotion (Bhakti).",
+        "meaning": "Sutra 1 — marks readiness to explore selfless love of the Divine."
+      },
+      {
+        "num": 2,
+        "text": "सा त्वस्मिन् परमप्रेमरूपा॥",
+        "transliteration": "Sā tvasmin paramapremarūpā ||",
+        "translation": "That Bhakti is of the nature of supreme, unconditional love toward the Divine.",
+        "meaning": "Sutra 2 — defines devotion not as ritual obligation, but supreme love."
+      },
+      {
+        "num": 3,
+        "text": "अमृतस्वरूपा च॥",
+        "transliteration": "Amṛtasvarūpā ca ||",
+        "translation": "And its very nature is immortal bliss (Amrita).",
+        "meaning": "Sutra 3 — true devotion frees the heart from fear and scarcity."
+      },
+      {
+        "num": 51,
+        "text": "अनिर्वचनीयं प्रेमस्वरूपम्॥",
+        "transliteration": "Anirvacanīyaṁ premasvarūpam ||",
+        "translation": "The true nature of divine love is beyond all speech and definition.",
+        "meaning": "Sutra 51 — authentic love is known in experience, not confined to labels."
+      },
+      {
+        "num": 52,
+        "text": "मूकास्वादनवत्॥",
+        "transliteration": "Mūkāsvādanavat ||",
+        "translation": "It is like the sweet taste savored by a silent person — deeply known within, impossible to fully describe.",
+        "meaning": "Sutra 52 — silence often holds greater depth than argument."
+      }
+    ]
+  },
+  "vidura_niti": {
+    "name": "Vidura Niti",
+    "subtitle": "Ethics, Clarity & Counsel (Mahabharata Udyoga Parva)",
+    "author": "Mahatma Vidura (Sage Vyasa)",
+    "period": "Mahabharata Era",
+    "introduction": "Wisdom spoken by Mahatma Vidura to King Dhritarashtra on truth-telling, emotional restraint, wise counsel, and conquering self-sabotage.",
+    "verses": [
+      {
+        "num": 1,
+        "text": "सुलभाः पुरुषा राजन् सततं प्रियवादिनः।\nअप्रियस्य च पथ्यस्य वक्ता श्रोता च दुर्लभः॥",
+        "transliteration": "Sulabhāḥ puruṣā rājan satataṁ priyavādinaḥ | apriyasya ca pathyasya vaktā śrotā ca durlabhaḥ ||",
+        "translation": "O King, flatterers who always say pleasant things are easy to find; rare indeed are both the speaker and the listener of truth that is unpalatable yet wholesome.",
+        "meaning": "Mahabharata Udyoga Parva 37.15 — value honest mentors over easy praise."
+      },
+      {
+        "num": 2,
+        "text": "षड् दोषाः पुरुषेणेह हातव्या भूतिमिच्छता।\nनिद्रा तन्द्रा भयं क्रोध आलस्यं दीर्घसूत्रता॥",
+        "transliteration": "Ṣaḍ doṣāḥ puruṣeṇeha hātavyā bhūtimicchatā | nidrā tandrā bhayaṁ krodha ālasyaṁ dīrghasūtratā ||",
+        "translation": "Six faults must be abandoned by anyone seeking growth and well-being: oversleeping, sluggishness, fear, anger, laziness, and procrastination.",
+        "meaning": "Mahabharata Udyoga Parva 33.78 — clear blueprint for overcoming inner inertia."
       }
     ]
   }

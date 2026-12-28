@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'data/data_service.dart';
 import 'data/prefs_service.dart';
@@ -144,51 +145,115 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     setState(() => _currentIndex = index);
   }
 
+  Future<void> _handleBackPress() async {
+    if (_currentIndex != 0) {
+      setState(() => _currentIndex = 0);
+      return;
+    }
+    final palette = AppTheme.glassPalette(context);
+    final shouldExit = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor:
+            palette.isDark ? const Color(0xFF1A1633) : const Color(0xFFFAF6EE),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: palette.glassBorder),
+        ),
+        title: Text(
+          'Exit Dharma Daily?',
+          style: GoogleFonts.cinzel(
+            fontWeight: FontWeight.bold,
+            color: palette.accentGold,
+          ),
+        ),
+        content: Text(
+          'Do you want to exit?',
+          style: GoogleFonts.outfit(
+            fontSize: 15,
+            color: palette.textPrimary,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(
+              'Stay',
+              style: GoogleFonts.outfit(
+                fontWeight: FontWeight.w600,
+                color: palette.textSecondary,
+              ),
+            ),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: palette.accentSaffron,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
+    );
+    if (shouldExit == true) {
+      await SystemNavigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.glassPalette(context);
 
     if (_isLoading) {
-      return CelestialBackdrop(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: Center(
-            child: GlassCard(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-              tintColor: palette.accentSaffron,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      'assets/images/app_logo.png',
-                      width: 112,
-                      height: 112,
-                      fit: BoxFit.cover,
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          _handleBackPress();
+        },
+        child: CelestialBackdrop(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: Center(
+              child: GlassCard(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+                tintColor: palette.accentSaffron,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Image.asset(
+                        'assets/images/app_logo.png',
+                        width: 112,
+                        height: 112,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  CircularProgressIndicator(color: palette.accentGold),
-                  const SizedBox(height: 14),
-                  Text(
-                    'DHARMA DAILY',
-                    style: GoogleFonts.cinzel(
-                      color: palette.accentGold,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.5,
+                    const SizedBox(height: 20),
+                    CircularProgressIndicator(color: palette.accentGold),
+                    const SizedBox(height: 14),
+                    Text(
+                      'DHARMA DAILY',
+                      style: GoogleFonts.cinzel(
+                        color: palette.accentGold,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Awakening sacred offline library...',
-                    style: GoogleFonts.outfit(
-                      color: palette.textSecondary,
-                      fontSize: 12,
+                    const SizedBox(height: 4),
+                    Text(
+                      'Awakening sacred offline library...',
+                      style: GoogleFonts.outfit(
+                        color: palette.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -202,37 +267,44 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       );
     }
 
-    return CelestialBackdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        extendBody: true,
-        drawer: _buildGlassDrawer(context, palette),
-        body: IndexedStack(index: _currentIndex, children: _screens),
-        bottomNavigationBar: FloatingGlassNavDock(
-          currentIndex: _currentIndex,
-          onTap: _onNavigateTab,
-          items: const [
-            GlassNavItem(
-              icon: Icons.wb_sunny_outlined,
-              activeIcon: Icons.wb_sunny_rounded,
-              label: 'Today',
-            ),
-            GlassNavItem(
-              icon: Icons.calendar_month_outlined,
-              activeIcon: Icons.calendar_month_rounded,
-              label: 'Panchang',
-            ),
-            GlassNavItem(
-              icon: Icons.auto_stories_outlined,
-              activeIcon: Icons.auto_stories_rounded,
-              label: 'Library',
-            ),
-            GlassNavItem(
-              icon: Icons.spa_outlined,
-              activeIcon: Icons.spa_rounded,
-              label: 'Sadhana',
-            ),
-          ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBackPress();
+      },
+      child: CelestialBackdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          extendBody: true,
+          drawer: _buildGlassDrawer(context, palette),
+          body: IndexedStack(index: _currentIndex, children: _screens),
+          bottomNavigationBar: FloatingGlassNavDock(
+            currentIndex: _currentIndex,
+            onTap: _onNavigateTab,
+            items: const [
+              GlassNavItem(
+                icon: Icons.wb_sunny_outlined,
+                activeIcon: Icons.wb_sunny_rounded,
+                label: 'Today',
+              ),
+              GlassNavItem(
+                icon: Icons.calendar_month_outlined,
+                activeIcon: Icons.calendar_month_rounded,
+                label: 'Panchang',
+              ),
+              GlassNavItem(
+                icon: Icons.auto_stories_outlined,
+                activeIcon: Icons.auto_stories_rounded,
+                label: 'Library',
+              ),
+              GlassNavItem(
+                icon: Icons.spa_outlined,
+                activeIcon: Icons.spa_rounded,
+                label: 'Sadhana',
+              ),
+            ],
+          ),
         ),
       ),
     );

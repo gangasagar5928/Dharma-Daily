@@ -112,10 +112,30 @@ class Verse {
     required this.meaning,
   });
 
+  static int _parseNum(dynamic rawNum, dynamic rawRef) {
+    if (rawNum is int) return rawNum;
+    if (rawNum is num) return rawNum.toInt();
+    if (rawNum is String) {
+      final n = int.tryParse(rawNum.trim());
+      if (n != null) return n;
+    }
+    if (rawRef is String && rawRef.isNotEmpty) {
+      final lastSeg = rawRef.split('.').last.trim();
+      final n = int.tryParse(lastSeg);
+      if (n != null) return n;
+    }
+    return 0;
+  }
+
   factory Verse.fromJson(Map<String, dynamic> json) {
     return Verse(
-      number:
-          json['verse_number'] ?? json['sutram_number'] ?? json['number'] ?? 0,
+      number: _parseNum(
+        json['verse_number'] ??
+            json['sutram_number'] ??
+            json['number'] ??
+            json['num'],
+        json['ref'],
+      ),
       sanskrit: json['sanskrit'] ?? json['text'] ?? '',
       transliteration: json['transliteration'] ?? '',
       translation: json['translation'] ?? '',

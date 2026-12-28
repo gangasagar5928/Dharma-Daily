@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../data/prefs_service.dart';
 import '../services/leaderboard_service.dart';
 import '../theme.dart';
 import '../widgets/glass_components.dart';
@@ -107,13 +106,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                       ),
                     )
                   : Icon(Icons.sync_rounded, color: palette.accentGold),
-              tooltip: 'Sync My Punya',
+              tooltip: 'Refresh Standings',
               onPressed: _isSyncing ? null : _syncNow,
-            ),
-            IconButton(
-              icon: Icon(Icons.settings_ethernet, color: palette.textSecondary),
-              tooltip: 'Backend Endpoint',
-              onPressed: () => _showEndpointDialog(context, palette),
             ),
           ],
           bottom: TabBar(
@@ -186,7 +180,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                       Expanded(
                         child: Text(
                           snap.isOfflineFallback
-                              ? 'Showing local/cached standings — syncs automatically when backend is live.'
+                              ? 'Offline mode • Showing cached standings'
                               : '${snap.totalParticipants} seekers • Daily board resets 00:00 IST',
                           style: GoogleFonts.outfit(
                             fontSize: 12,
@@ -449,40 +443,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Future<void> _showEndpointDialog(
-    BuildContext context,
-    GlassPalette palette,
-  ) async {
-    final ctrl = TextEditingController(text: PrefsService.leaderboardApiUrl);
-    await showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Cloudflare Worker URL'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(
-            hintText: 'https://dharma-daily-api.<subdomain>.workers.dev',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await PrefsService.setLeaderboardApiUrl(ctrl.text);
-              if (ctx.mounted) Navigator.pop(ctx);
-              _loadPeriod(_periods[_tabController.index]);
-            },
-            child: const Text('Save & Sync'),
-          ),
-        ],
       ),
     );
   }

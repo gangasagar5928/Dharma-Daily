@@ -1,4 +1,6 @@
 import 'package:dharma_daily/data/prefs_service.dart';
+import 'package:dharma_daily/main.dart';
+import 'package:dharma_daily/models/models.dart';
 import 'package:dharma_daily/screens/bookmarks_screen.dart';
 import 'package:dharma_daily/screens/leaderboard_screen.dart';
 import 'package:dharma_daily/screens/onboarding_screen.dart';
@@ -132,5 +134,31 @@ void main() {
     expect(find.text('SANGHA LEADERBOARD'), findsOneWidget);
     expect(find.text('Arjun'), findsOneWidget);
     expect(find.text('Seeker (You)'), findsOneWidget);
+    expect(find.byTooltip('Backend Endpoint'), findsNothing);
+    expect(find.text('Export JSON'), findsNothing);
+
+    final parsed = Verse.fromJson({
+      'num': 47,
+      'sanskrit': 'कर्मण्येवाधिकारस्ते',
+      'translation': 'Right to action alone',
+    });
+    expect(parsed.number, 47);
+
+    // Verify back button prompts "Do you want to exit?" instead of closing in 1 press
+    await PrefsService.setOnboardingComplete(true);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: MainNavigationScreen(onThemeChanged: (_) {}),
+      ),
+    );
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Exit Dharma Daily?'), findsOneWidget);
+    expect(find.text('Do you want to exit?'), findsOneWidget);
+    await tester.tap(find.text('Stay'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Do you want to exit?'), findsNothing);
   });
 }

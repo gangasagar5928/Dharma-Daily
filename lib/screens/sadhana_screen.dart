@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../data/bookmark_export_service.dart';
 import '../data/data_service.dart';
 import '../data/prefs_service.dart';
 import '../models/models.dart';
@@ -371,23 +370,14 @@ class _SadhanaScreenState extends State<SadhanaScreen> {
                         ),
                       ),
                       TextButton.icon(
-                        onPressed: () {
-                          final exported = BookmarkExportService.exportToJson(
-                            verses: PrefsService.bookmarkedVerses,
-                            traditions: PrefsService.favoriteTraditions,
-                            userRegion: PrefsService.region,
-                          );
-                          Clipboard.setData(ClipboardData(text: exported));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Saved verses JSON copied to clipboard!',
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.copy_all_rounded, size: 18),
-                        label: const Text('Export JSON'),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const BookmarksScreen(),
+                          ),
+                        ).then((_) => setState(() {})),
+                        icon: const Icon(Icons.bookmarks_outlined, size: 18),
+                        label: const Text('View Saved'),
                       ),
                     ],
                   ),

@@ -183,7 +183,9 @@ class DataService {
         final verses = sutras
             .map(
               (s) => Verse(
-                number: (s['sutra_number'] as num?)?.toInt() ?? 0,
+                number: ((s['sutra_number'] ?? s['num'] ?? s['number']) as num?)
+                        ?.toInt() ??
+                    0,
                 sanskrit: s['sanskrit'] ?? s['text'] ?? '',
                 transliteration: s['transliteration'] ?? '',
                 translation: s['translation'] ?? '',
@@ -242,6 +244,7 @@ class DataService {
                 Verse(
                   number: (item['doha_number'] ??
                           item['chaupai_number'] ??
+                          item['num'] ??
                           count++) as int? ??
                       count,
                   sanskrit: item['sanskrit'] ?? item['text'] ?? '',
@@ -382,6 +385,87 @@ class DataService {
         ),
       );
     }
+
+    void addVerseCollectionScripture(
+      String key, {
+      required String fallbackTitle,
+      required String subtitle,
+      required String fallbackAuthor,
+      required String fallbackPeriod,
+      required String chapterTitle,
+      String verseListKey = 'verses',
+    }) {
+      if (!json.containsKey(key) || json[key] is! Map) return;
+      final Map<String, dynamic> data = json[key] as Map<String, dynamic>;
+      final List<dynamic> rawVerses =
+          (data[verseListKey] as List<dynamic>?) ?? [];
+      final verses = rawVerses
+          .map((v) => Verse.fromJson(v as Map<String, dynamic>))
+          .toList();
+      if (verses.isEmpty) return;
+      items.add(
+        ScriptureItem(
+          id: key,
+          title: data['name'] ?? fallbackTitle,
+          subtitle: data['subtitle'] ?? subtitle,
+          author: data['author'] ?? fallbackAuthor,
+          period: data['period'] ?? fallbackPeriod,
+          introduction: data['introduction'] ?? subtitle,
+          chapters: [
+            Chapter(
+              number: 1,
+              name: chapterTitle,
+              nameMeaning: subtitle,
+              summary: data['introduction'] ?? subtitle,
+              totalVerses: verses.length,
+              verses: verses,
+            ),
+          ],
+          flatVerses: verses,
+        ),
+      );
+    }
+
+    // 7. Ashtavakra Gita
+    addVerseCollectionScripture(
+      'ashtavakra_gita',
+      fallbackTitle: 'Ashtavakra Gita',
+      subtitle: 'Non-Dual Dialogue of Sage Ashtavakra & King Janaka',
+      fallbackAuthor: 'Maharshi Ashtavakra',
+      fallbackPeriod: 'Ancient Vedanta Era',
+      chapterTitle: 'Chapter 1: Witness Consciousness',
+    );
+
+    // 8. Bhaja Govindam
+    addVerseCollectionScripture(
+      'bhaja_govindam',
+      fallbackTitle: 'Bhaja Govindam (Moha Mudgara)',
+      subtitle: 'Devotion & Dispassion by Adi Shankaracharya',
+      fallbackAuthor: 'Adi Shankaracharya',
+      fallbackPeriod: '8th Century CE',
+      chapterTitle: 'Essential Verses',
+    );
+
+    // 9. Narada Bhakti Sutras
+    addVerseCollectionScripture(
+      'narada_bhakti_sutras',
+      fallbackTitle: 'Narada Bhakti Sutras',
+      subtitle: '84 Sutras on the Nature of Supreme Devotion',
+      fallbackAuthor: 'Devarshi Narada',
+      fallbackPeriod: 'Classical Bhakti Era',
+      chapterTitle: 'Sutra Selections',
+      verseListKey: 'sutras',
+    );
+
+    // 10. Vidura Niti
+    addVerseCollectionScripture(
+      'vidura_niti',
+      fallbackTitle: 'Vidura Niti',
+      subtitle: 'Statesmanship, Ethics & Wisdom (Mahabharata Udyoga Parva)',
+      fallbackAuthor: 'Mahatma Vidura (Vyasa)',
+      fallbackPeriod: 'Mahabharata Era',
+      chapterTitle: 'Prajagara Parva Selections',
+    );
 
     return items;
   }

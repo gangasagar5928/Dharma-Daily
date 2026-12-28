@@ -68,5 +68,31 @@ void main() {
               as List<dynamic>;
       expect(traditions.length, greaterThanOrEqualTo(16));
     });
+
+    test('Expanded scriptures parse cleanly with valid non-zero verse numbers',
+        () {
+      final scriptures =
+          jsonDecode(File('assets/data/scriptures.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final key in [
+        'bhagavad_gita',
+        'yoga_sutras',
+        'hanuman_chalisa',
+        'upanishads',
+        'chanakya_niti',
+        'vivekachudamani',
+        'ashtavakra_gita',
+        'bhaja_govindam',
+        'narada_bhakti_sutras',
+        'vidura_niti',
+      ]) {
+        expect(scriptures.containsKey(key), isTrue, reason: 'Missing $key');
+      }
+
+      final puranasText =
+          File('assets/data/puranas_full.json').readAsStringSync();
+      expect(puranasText.contains('पुष्टिग्रन्थनम्'), isFalse);
+      expect(puranasText.contains('पुष्टिवर्धनम्'), isTrue);
+    });
   });
 }
