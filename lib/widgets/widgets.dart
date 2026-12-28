@@ -10,6 +10,7 @@ import 'glass_components.dart';
 class TopHeaderBanner extends StatelessWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback? onSearchTap;
+  final VoidCallback? onBackdropTap;
   final VoidCallback? onNotificationTap;
   final int streakCount;
   final String greeting;
@@ -18,6 +19,7 @@ class TopHeaderBanner extends StatelessWidget {
     super.key,
     this.onMenuTap,
     this.onSearchTap,
+    this.onBackdropTap,
     this.onNotificationTap,
     this.streakCount = 0,
     this.greeting = '॥ धर्मो रक्षति रक्षितः ॥',
@@ -28,8 +30,8 @@ class TopHeaderBanner extends StatelessWidget {
     final palette = AppTheme.glassPalette(context);
 
     return GlassCard(
-      margin: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       borderRadius: 24,
       tintColor: palette.accentSaffron,
       child: Row(
@@ -45,20 +47,23 @@ class TopHeaderBanner extends StatelessWidget {
                 border: Border.all(color: palette.glassBorder),
               ),
               child:
-                  Icon(Icons.menu_rounded, color: palette.accentGold, size: 22),
+                  Icon(Icons.menu_rounded, color: palette.accentGold, size: 21),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'DHARMA DAILY',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.cinzel(
-                    fontSize: 17,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 1.4,
+                    letterSpacing: 1.1,
                     color: palette.accentGold,
                   ),
                 ),
@@ -80,21 +85,36 @@ class TopHeaderBanner extends StatelessWidget {
               icon: Icons.local_fire_department_rounded,
               accentColor: palette.accentSaffron,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 2),
           ],
           IconButton(
+            onPressed: onBackdropTap,
+            icon: Icon(Icons.wallpaper_rounded,
+                size: 20, color: palette.accentGold),
+            tooltip: 'Deity Backdrop',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            visualDensity: VisualDensity.compact,
+          ),
+          IconButton(
             onPressed: onSearchTap,
-            icon: Icon(Icons.search_rounded, color: palette.textPrimary),
+            icon: Icon(Icons.search_rounded,
+                size: 21, color: palette.textPrimary),
             tooltip: 'Search Library',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             visualDensity: VisualDensity.compact,
           ),
           IconButton(
             onPressed: onNotificationTap,
             icon: Icon(
               Icons.notifications_active_outlined,
+              size: 20,
               color: palette.accentGold,
             ),
             tooltip: 'Notifications',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             visualDensity: VisualDensity.compact,
           ),
         ],

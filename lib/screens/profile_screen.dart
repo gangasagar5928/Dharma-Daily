@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../data/deity_backdrops.dart';
 import '../data/prefs_service.dart';
 import '../services/sadhana_service.dart';
 import '../theme.dart';
+import '../widgets/backdrop_picker_sheet.dart';
 import '../widgets/glass_components.dart';
 import 'detail_sheets.dart';
 import 'onboarding_screen.dart';
@@ -213,6 +215,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         },
                       ),
                     ],
+                  ),
+                  const Divider(height: 22),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.wallpaper_rounded,
+                      color: palette.accentSaffron,
+                    ),
+                    title: const Text('Sacred Deity Backdrop'),
+                    subtitle: ValueListenableBuilder<String>(
+                      valueListenable: PrefsService.backdropNotifier,
+                      builder: (_, id, __) =>
+                          Text('Active: ${SacredBackdrops.resolve(id).name}'),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => showBackdropPickerSheet(context),
+                  ),
+                  ValueListenableBuilder<String>(
+                    valueListenable: PrefsService.backdropNotifier,
+                    builder: (_, activeId, __) => DeityBackdropStrip(
+                      activeId: activeId,
+                      height: 82,
+                      onSelected: (id) =>
+                          PrefsService.setSelectedBackdropId(id),
+                    ),
                   ),
                   const Divider(height: 22),
                   ListTile(

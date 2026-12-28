@@ -5,6 +5,7 @@ import '../data/prefs_service.dart';
 import '../services/notification_service.dart';
 import '../services/sadhana_service.dart';
 import '../theme.dart';
+import '../widgets/backdrop_picker_sheet.dart';
 import '../widgets/glass_components.dart';
 
 class DharmaEmblem {
@@ -52,6 +53,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late int _pulseHours;
   late bool _morningAlert;
   late bool _eveningAlert;
+  late String _backdropId;
 
   @override
   void initState() {
@@ -65,6 +67,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _pulseHours = PrefsService.versePulseIntervalHours;
     _morningAlert = PrefsService.panchangAlert;
     _eveningAlert = PrefsService.eveningReminderAlert;
+    _backdropId = PrefsService.selectedBackdropId;
   }
 
   @override
@@ -81,6 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _selectedInterests.isEmpty ? ['Bhagavad Gita'] : _selectedInterests,
     );
     await PrefsService.setRegion(_region);
+    await PrefsService.setSelectedBackdropId(_backdropId);
     await PrefsService.setVersePulseIntervalHours(_pulseHours);
     await PrefsService.setPanchangAlert(_morningAlert);
     await PrefsService.setEveningReminderAlert(_eveningAlert);
@@ -501,6 +505,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _region = v);
+                  },
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Sacred Deity Backdrop',
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                DeityBackdropStrip(
+                  activeId: _backdropId,
+                  height: 86,
+                  onSelected: (id) {
+                    setState(() => _backdropId = id);
+                    PrefsService.setSelectedBackdropId(id);
                   },
                 ),
               ],

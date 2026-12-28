@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../data/data_service.dart';
+import '../data/deity_backdrops.dart';
 import '../data/prefs_service.dart';
+import '../services/leaderboard_service.dart';
 import '../services/sadhana_service.dart';
 import '../theme.dart';
+import '../widgets/backdrop_picker_sheet.dart';
 import '../widgets/glass_components.dart';
 import '../widgets/widgets.dart';
 import 'bookmarks_screen.dart';
@@ -103,17 +106,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 streakCount: streak,
                 greeting: '${emblem.symbol} ${_timeGreeting()}',
                 onMenuTap: () => Scaffold.of(context).openDrawer(),
+                onBackdropTap: () => showBackdropPickerSheet(context),
                 onSearchTap: () => widget.onNavigateTab(2),
                 onNotificationTap: () => showNotificationSheet(context),
               ),
 
               // Quick Multi-Screen Navigation Rail
               SizedBox(
-                height: 44,
+                height: 54,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
                   children: [
+                    GlassPill(
+                      label: 'Deity Photo',
+                      icon: Icons.wallpaper_rounded,
+                      accentColor: palette.accentSaffron,
+                      onTap: () => showBackdropPickerSheet(context),
+                    ),
+                    const SizedBox(width: 8),
                     GlassPill(
                       label: 'Leaderboard',
                       icon: Icons.leaderboard_rounded,
@@ -191,7 +205,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
+
+              // Live Ishta Darshan & Quick Pranam Card
+              _buildDarshanCard(palette, now),
 
               // Daily Sadhana Retention & Streak Strip
               GlassCard(
@@ -232,6 +249,31 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: (doneTasks.length / 3).clamp(0.0, 1.0),
+                        minHeight: 6,
+                        backgroundColor:
+                            palette.glassBorder.withValues(alpha: 0.35),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          doneTasks.length >= 3
+                              ? palette.auspiciousGreen
+                              : palette.accentGold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      doneTasks.length >= 3
+                          ? 'All 3 daily Sadhana rituals completed today ✨'
+                          : '${doneTasks.length}/3 daily Sadhana complete • Tap any orb below',
+                      style: GoogleFonts.outfit(
+                        fontSize: 11.5,
+                        color: palette.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -465,6 +507,167 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDarshanCard(GlassPalette palette, DateTime now) {
+    return ValueListenableBuilder<String>(
+      valueListenable: PrefsService.backdropNotifier,
+      builder: (context, backdropId, _) {
+        final active = SacredBackdrops.resolve(backdropId, now: now);
+        final darshanCount = PrefsService.getDarshanCountToday(now: now);
+        final isAuto = backdropId == SacredBackdrops.dailyId;
+
+        return GlassCard(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          tintColor: active.accentColor,
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: () => showBackdropPickerSheet(context),
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: active.accentColor.withValues(alpha: 0.85),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: active.accentColor.withValues(alpha: 0.30),
+                        blurRadius: 12,
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: active.assetPath != null
+                        ? Image.asset(
+                            active.assetPath!,
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(0, -0.35),
+                            errorBuilder: (_, __, ___) =>
+                                Icon(active.icon, color: active.accentColor),
+                          )
+                        : Container(
+                            color: active.accentColor.withValues(alpha: 0.20),
+                            child: Icon(active.icon, color: active.accentColor),
+                          ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            isAuto
+                                ? 'Today’s Darshan • ${active.name}'
+                                : '${active.name} Darshan',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cinzel(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                              color: palette.accentGold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      active.mantra,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.notoSansDevanagari(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      darshanCount == 0
+                          ? 'Tap Offer Pranam for a daily blessing'
+                          : '$darshanCount sacred Pranams offered today',
+                      style: GoogleFonts.outfit(
+                        fontSize: 11.5,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GlassPill(
+                    label: 'Pranam +1',
+                    icon: Icons.favorite_rounded,
+                    accentColor: active.accentColor,
+                    onTap: () async {
+                      HapticFeedback.mediumImpact();
+                      final count =
+                          await PrefsService.incrementDarshanCountToday();
+                      await PrefsService.setPunyaPoints(
+                        PrefsService.punyaPoints + 1,
+                      );
+                      await PrefsService.addDailyPunyaPoints(1);
+                      await SadhanaService.recordActivity(
+                        'darshan',
+                        punyaReward: 0,
+                      );
+                      if (count % 5 == 0) {
+                        LeaderboardService.syncProfile();
+                      }
+                      if (context.mounted) {
+                        setState(() {});
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              duration: const Duration(seconds: 2),
+                              content: Text(
+                                '${active.mantra} • Pranam #$count (+1 Punya)',
+                              ),
+                            ),
+                          );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    onTap: () => showBackdropPickerSheet(context),
+                    borderRadius: BorderRadius.circular(999),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        'Change Deity',
+                        style: GoogleFonts.outfit(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: palette.accentGold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

@@ -1,11 +1,22 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'deity_backdrops.dart';
 
 class PrefsService {
   static SharedPreferences? _prefs;
 
+  static final ValueNotifier<String> backdropNotifier =
+      ValueNotifier<String>(SacredBackdrops.dailyId);
+  static final ValueNotifier<double> backdropDimNotifier =
+      ValueNotifier<double>(0.42);
+
   static Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    backdropNotifier.value =
+        _prefs?.getString('sacred_backdrop_id') ?? SacredBackdrops.dailyId;
+    backdropDimNotifier.value =
+        (_prefs?.getDouble('sacred_backdrop_dim') ?? 0.42).clamp(0.15, 0.78);
   }
 
   static String get region =>
@@ -223,4 +234,38 @@ class PrefsService {
   static Future<void> setCachedLeaderboard(
           String period, String rawJson) async =>
       await _prefs?.setString('leaderboard_cache_$period', rawJson);
+
+  // Sacred Deity Backdrop Selection & Brightness
+  static String get selectedBackdropId =>
+      _prefs?.getString('sacred_backdrop_id') ?? SacredBackdrops.dailyId;
+
+  static Future<void> setSelectedBackdropId(String id) async {
+    backdropNotifier.value = id;
+    await _prefs?.setString('sacred_backdrop_id', id);
+  }
+
+  static double get backdropDim =>
+      (_prefs?.getDouble('sacred_backdrop_dim') ?? 0.42).clamp(0.15, 0.78);
+
+  static Future<void> setBackdropDim(double dim) async {
+    final clamped = dim.clamp(0.15, 0.78);
+    backdropDimNotifier.value = clamped;
+    await _prefs?.setDouble('sacred_backdrop_dim', clamped);
+  }
+
+  static int getDarshanCountToday({DateTime? now}) {
+    final d = now ?? DateTime.now();
+    final key =
+        'darshan_count_${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    return _prefs?.getInt(key) ?? 0;
+  }
+
+  static Future<int> incrementDarshanCountToday({DateTime? now}) async {
+    final d = now ?? DateTime.now();
+    final key =
+        'darshan_count_${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final next = (_prefs?.getInt(key) ?? 0) + 1;
+    await _prefs?.setInt(key, next);
+    return next;
+  }
 }

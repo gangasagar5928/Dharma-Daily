@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../data/deity_backdrops.dart';
+import '../data/prefs_service.dart';
 import '../theme.dart';
 
 class GlassNavItem {
@@ -16,7 +18,8 @@ class GlassNavItem {
   });
 }
 
-/// Static RepaintBoundary Liquid Glass caustic backdrop (zero scroll/GPU flicker).
+/// Static RepaintBoundary sacred deity photo + Liquid Glass caustic backdrop
+/// (zero scroll/GPU flicker). Listens live to user's deity backdrop preference.
 class CelestialBackdrop extends StatelessWidget {
   final Widget child;
   final bool animate;
@@ -31,32 +34,91 @@ class CelestialBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppTheme.glassPalette(context);
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        RepaintBoundary(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: palette.backgroundGradient,
+    return ValueListenableBuilder<String>(
+      valueListenable: PrefsService.backdropNotifier,
+      builder: (context, backdropId, _) {
+        final resolved = SacredBackdrops.resolve(backdropId);
+        return ValueListenableBuilder<double>(
+          valueListenable: PrefsService.backdropDimNotifier,
+          builder: (context, dim, __) {
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: palette.backgroundGradient,
+                          ),
+                        ),
+                      ),
+                      CustomPaint(
+                        isComplex: true,
+                        willChange: false,
+                        painter: _LiquidCausticPainter(palette: palette),
+                      ),
+                      if (resolved.assetPath != null)
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 420),
+                          switchInCurve: Curves.easeOut,
+                          child: SizedBox.expand(
+                            key: ValueKey(resolved.assetPath),
+                            child: Image.asset(
+                              resolved.assetPath!,
+                              fit: BoxFit.cover,
+                              alignment: const Alignment(0, -0.22),
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                      if (resolved.assetPath != null)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              stops: const [0.0, 0.48, 1.0],
+                              colors: palette.isDark
+                                  ? [
+                                      Colors.black.withValues(
+                                        alpha: (dim + 0.14).clamp(0.15, 0.88),
+                                      ),
+                                      Colors.black.withValues(
+                                        alpha: (dim * 0.78).clamp(0.10, 0.72),
+                                      ),
+                                      const Color(0xFF070914).withValues(
+                                        alpha: (dim + 0.24).clamp(0.25, 0.92),
+                                      ),
+                                    ]
+                                  : [
+                                      const Color(0xFFF9F5EC).withValues(
+                                        alpha: (dim + 0.12).clamp(0.15, 0.82),
+                                      ),
+                                      const Color(0xFFFDF8F0).withValues(
+                                        alpha: (dim * 0.72).clamp(0.10, 0.68),
+                                      ),
+                                      const Color(0xFFEDE8F7).withValues(
+                                        alpha: (dim + 0.18).clamp(0.20, 0.86),
+                                      ),
+                                    ],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              ),
-              CustomPaint(
-                isComplex: true,
-                willChange: false,
-                painter: _LiquidCausticPainter(palette: palette),
-              ),
-            ],
-          ),
-        ),
-        child,
-      ],
+                child,
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

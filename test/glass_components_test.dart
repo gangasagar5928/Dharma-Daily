@@ -1,9 +1,18 @@
+import 'package:dharma_daily/data/deity_backdrops.dart';
+import 'package:dharma_daily/data/prefs_service.dart';
 import 'package:dharma_daily/theme.dart';
+import 'package:dharma_daily/widgets/backdrop_picker_sheet.dart';
 import 'package:dharma_daily/widgets/glass_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await PrefsService.init();
+  });
+
   group('Frost Glass UI Component Tests', () {
     testWidgets('GlassCard and CelestialBackdrop render cleanly in dark mode',
         (WidgetTester tester) async {
@@ -86,6 +95,54 @@ void main() {
 
       expect(find.text('Liquid Prompt'), findsOneWidget);
       expect(find.text('Refractive glass modal'), findsOneWidget);
+    });
+
+    testWidgets('SacredBackdrops & DeityBackdropStrip update backdrop live',
+        (WidgetTester tester) async {
+      expect(SacredBackdrops.deityPhotos.length, 6);
+      expect(
+        SacredBackdrops.resolve('daily', now: DateTime(2026, 12, 28)).id,
+        'shiva',
+      );
+      expect(SacredBackdrops.resolve('krishna').assetPath,
+          'assets/images/bg_krishna.jpg');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: CelestialBackdrop(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: Column(
+                children: [
+                  Builder(
+                    builder: (ctx) => ElevatedButton(
+                      onPressed: () => showBackdropPickerSheet(ctx),
+                      child: const Text('Pick Deity'),
+                    ),
+                  ),
+                  ValueListenableBuilder<String>(
+                    valueListenable: PrefsService.backdropNotifier,
+                    builder: (_, id, __) => DeityBackdropStrip(
+                      activeId: id,
+                      onSelected: (next) =>
+                          PrefsService.setSelectedBackdropId(next),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Krishna'));
+      await tester.pump();
+      expect(PrefsService.selectedBackdropId, 'krishna');
+
+      await tester.tap(find.text('Pick Deity'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Sacred Deity Backdrop'), findsOneWidget);
     });
   });
 }

@@ -21,6 +21,7 @@ import 'services/leaderboard_service.dart';
 import 'services/notification_service.dart';
 import 'services/sadhana_service.dart';
 import 'theme.dart';
+import 'widgets/backdrop_picker_sheet.dart';
 import 'widgets/glass_components.dart';
 
 void main() async {
@@ -502,6 +503,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                         builder: (_) => const DriveLibraryScreen(),
                       ),
                     );
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.wallpaper_rounded,
+                  title: 'Sacred Deity Backdrop',
+                  onTap: () {
+                    Navigator.pop(context);
+                    showBackdropPickerSheet(context);
                   },
                 ),
                 _drawerTile(
