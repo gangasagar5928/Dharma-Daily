@@ -9,7 +9,11 @@ import '../models/models.dart';
 import '../services/sadhana_service.dart';
 import '../theme.dart';
 import '../widgets/glass_components.dart';
+import 'bookmarks_screen.dart';
 import 'detail_sheets.dart';
+import 'profile_screen.dart';
+import 'share_wisdom_screen.dart';
+import 'updates_screen.dart';
 
 class SadhanaScreen extends StatefulWidget {
   final ValueChanged<ThemeMode> onThemeChanged;
@@ -74,6 +78,18 @@ class _SadhanaScreenState extends State<SadhanaScreen> {
       appBar: AppBar(
         title: const Text('SADHANA & JAPA MALA'),
         actions: [
+          IconButton(
+            icon: Icon(Icons.person_outline_rounded, color: palette.accentGold),
+            tooltip: 'Profile & Interests',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProfileScreen(
+                  onThemeChanged: widget.onThemeChanged,
+                ),
+              ),
+            ).then((_) => setState(() {})),
+          ),
           IconButton(
             icon: Icon(Icons.notifications_active_outlined,
                 color: palette.accentGold),
@@ -360,6 +376,59 @@ class _SadhanaScreenState extends State<SadhanaScreen> {
                         },
                         icon: const Icon(Icons.copy_all_rounded, size: 18),
                         label: const Text('Export JSON'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      GlassPill(
+                        label: 'Saved Sanctuary',
+                        icon: Icons.bookmarks_outlined,
+                        accentColor: palette.accentGold,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const BookmarksScreen(),
+                          ),
+                        ).then((_) => setState(() {})),
+                      ),
+                      GlassPill(
+                        label: 'Share Wisdom Card',
+                        icon: Icons.share_outlined,
+                        accentColor: palette.auspiciousGreen,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ShareWisdomScreen(),
+                          ),
+                        ),
+                      ),
+                      GlassPill(
+                        label: 'Profile & Emblem',
+                        icon: Icons.person_outline_rounded,
+                        accentColor: palette.accentSaffron,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProfileScreen(
+                              onThemeChanged: widget.onThemeChanged,
+                            ),
+                          ),
+                        ).then((_) => setState(() {})),
+                      ),
+                      GlassPill(
+                        label: "What's New",
+                        icon: Icons.new_releases_outlined,
+                        accentColor: palette.accentGold,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const UpdatesScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   ),

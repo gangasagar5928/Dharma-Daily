@@ -14,6 +14,8 @@ import '../models/rahu_kaal_helper.dart';
 import '../services/sadhana_service.dart';
 import '../theme.dart';
 import '../widgets/glass_components.dart';
+import 'detail_sheets.dart';
+import 'timeline_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -24,14 +26,26 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   late DateTime _selectedDate;
+  late DateTime _visibleMonth;
   late String _selectedRegion;
 
   @override
   void initState() {
     super.initState();
     _selectedDate = DateTime.now();
+    _visibleMonth = DateTime(_selectedDate.year, _selectedDate.month, 1);
     _selectedRegion = PrefsService.region;
     SadhanaService.recordActivity('panchang', punyaReward: 6);
+  }
+
+  void _shiftMonth(int delta) {
+    setState(() {
+      _visibleMonth = DateTime(
+        _visibleMonth.year,
+        _visibleMonth.month + delta,
+        1,
+      );
+    });
   }
 
   @override
@@ -76,15 +90,37 @@ class _CalendarScreenState extends State<CalendarScreen> {
           )
         : null;
 
+    final selectedKey = DateFormat('yyyy-MM-dd').format(_selectedDate);
+    final dayFestivals =
+        ds.festivals.where((f) => f.date == selectedKey).toList();
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('PANCHANG & MUHURTA'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.view_timeline_outlined),
+            tooltip: 'Day Timeline',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => TimelineScreen(date: _selectedDate),
+                ),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.today_rounded),
             tooltip: 'Jump to Today',
-            onPressed: () => setState(() => _selectedDate = DateTime.now()),
+            onPressed: () {
+              final now = DateTime.now();
+              setState(() {
+                _selectedDate = now;
+                _visibleMonth = DateTime(now.year, now.month, 1);
+              });
+            },
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.location_on_outlined),
@@ -115,15 +151,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
         padding: const EdgeInsets.only(bottom: 108),
         child: Column(
           children: [
+            // Custom Month Grid Calendar (matches visual planner aesthetic)
             GlassCard(
               margin: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-              child: CalendarDatePicker(
-                initialDate: _selectedDate,
-                firstDate: DateTime(2024, 1, 1),
-                lastDate: DateTime(2035, 12, 31),
-                onDateChanged: (date) => setState(() => _selectedDate = date),
-              ),
+              padding: const EdgeInsets.all(14),
+              child: _buildMonthGrid(context, palette, ds),
             ),
 
             Padding(
@@ -141,13 +173,61 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
                   GlassPill(
-                    label: _selectedRegion,
-                    icon: Icons.place_outlined,
-                    accentColor: palette.accentGold,
+                    label: 'Day Timeline →',
+                    icon: Icons.view_timeline_outlined,
+                    accentColor: palette.accentSaffron,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TimelineScreen(date: _selectedDate),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
             ),
+
+            if (dayFestivals.isNotEmpty)
+              ...dayFestivals.map(
+                (f) => GlassCard(
+                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+                  tintColor: f.color,
+                  onTap: () => showFestivalSheet(context, f),
+                  child: Row(
+                    children: [
+                      Icon(Icons.celebration_rounded,
+                          color: palette.accentGold),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              f.name,
+                              style: GoogleFonts.cinzel(
+                                fontWeight: FontWeight.bold,
+                                color: palette.accentGold,
+                              ),
+                            ),
+                            Text(
+                              f.significance,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                fontSize: 12,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: palette.accentGold),
+                    ],
+                  ),
+                ),
+              ),
 
             _FullPanchangGlassCard(
               panchang: panchang,
@@ -156,6 +236,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               brahma: brahma,
               abhijit: abhijit,
               rahuWindow: rahuWindow,
+              region: _selectedRegion,
               isToday: _isSameDay(_selectedDate, DateTime.now()),
             ),
 
@@ -192,7 +273,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ),
 
-            // 8-Period Daytime Choghadiya Timeline
             GlassCard(
               margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Column(
@@ -279,6 +359,158 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  Widget _buildMonthGrid(
+    BuildContext context,
+    GlassPalette palette,
+    DataService ds,
+  ) {
+    final daysInMonth = DateUtils.getDaysInMonth(
+      _visibleMonth.year,
+      _visibleMonth.month,
+    );
+    final firstWeekdayOffset = (_visibleMonth.weekday - 1) % 7;
+    final festivalDates = ds.festivals.map((f) => f.date).toSet();
+    final today = DateTime.now();
+
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              icon: Icon(Icons.chevron_left, color: palette.accentGold),
+              onPressed: () => _shiftMonth(-1),
+            ),
+            Text(
+              DateFormat('MMMM yyyy').format(_visibleMonth),
+              style: GoogleFonts.cinzel(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: palette.accentGold,
+              ),
+            ),
+            IconButton(
+              icon: Icon(Icons.chevron_right, color: palette.accentGold),
+              onPressed: () => _shiftMonth(1),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: const ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+              .map(
+                (w) => Expanded(
+                  child: Center(
+                    child: Text(
+                      w,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: firstWeekdayOffset + daysInMonth,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            mainAxisSpacing: 6,
+            crossAxisSpacing: 4,
+            childAspectRatio: 1.0,
+          ),
+          itemBuilder: (context, idx) {
+            if (idx < firstWeekdayOffset) return const SizedBox.shrink();
+            final dayNum = idx - firstWeekdayOffset + 1;
+            final dt =
+                DateTime(_visibleMonth.year, _visibleMonth.month, dayNum);
+            final key = DateFormat('yyyy-MM-dd').format(dt);
+            final isSelected = _isSameDay(dt, _selectedDate);
+            final isToday = _isSameDay(dt, today);
+            final hasFest = festivalDates.contains(key);
+
+            return InkWell(
+              onTap: () => setState(() => _selectedDate = dt),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: isSelected
+                      ? palette.accentSaffron.withValues(alpha: 0.38)
+                      : isToday
+                          ? palette.accentGold.withValues(alpha: 0.14)
+                          : Colors.transparent,
+                  border: isSelected
+                      ? Border.all(color: palette.accentGold, width: 1.3)
+                      : isToday
+                          ? Border.all(
+                              color: palette.accentGold.withValues(alpha: 0.4),
+                            )
+                          : null,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '$dayNum',
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        fontWeight: isSelected || isToday
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? palette.textPrimary
+                            : palette.textPrimary,
+                      ),
+                    ),
+                    if (hasFest)
+                      Container(
+                        margin: const EdgeInsets.only(top: 2),
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: palette.accentGold,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: palette.accentGold,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'Festival / Sacred Observance',
+              style: GoogleFonts.outfit(
+                fontSize: 11,
+                color: palette.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -293,6 +525,7 @@ class _FullPanchangGlassCard extends StatelessWidget {
   final Map<String, dynamic> brahma;
   final Map<String, dynamic> abhijit;
   final RahuKaalWindow rahuWindow;
+  final String region;
   final bool isToday;
 
   const _FullPanchangGlassCard({
@@ -302,6 +535,7 @@ class _FullPanchangGlassCard extends StatelessWidget {
     required this.brahma,
     required this.abhijit,
     required this.rahuWindow,
+    required this.region,
     required this.isToday,
   });
 
@@ -332,9 +566,9 @@ class _FullPanchangGlassCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${panchang.paksha} Paksha • ${panchang.hinduMonth} Masa',
+                      '${panchang.paksha} Paksha • ${panchang.hinduMonth} Masa • $region',
                       style: GoogleFonts.outfit(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: palette.textSecondary,
                       ),
                     ),

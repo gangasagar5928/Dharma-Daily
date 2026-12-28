@@ -149,4 +149,24 @@ class PrefsService {
       _prefs?.getInt('last_verse_draw_index') ?? 0;
   static Future<void> setLastVerseDrawIndex(int idx) async =>
       await _prefs?.setInt('last_verse_draw_index', idx);
+
+  // Onboarding, Profile & Personalization Preferences
+  static bool get onboardingComplete =>
+      _prefs?.getBool('onboarding_complete') ?? false;
+  static Future<void> setOnboardingComplete(bool done) async =>
+      await _prefs?.setBool('onboarding_complete', done);
+
+  static String get userName => _prefs?.getString('user_name') ?? 'Seeker';
+  static Future<void> setUserName(String name) async => await _prefs?.setString(
+      'user_name', name.trim().isEmpty ? 'Seeker' : name.trim());
+
+  static int get userAvatarIndex => _prefs?.getInt('user_avatar_index') ?? 0;
+  static Future<void> setUserAvatarIndex(int idx) async =>
+      await _prefs?.setInt('user_avatar_index', idx.clamp(0, 5));
+
+  static List<String> get userInterests =>
+      _prefs?.getStringList('user_interests') ??
+      ['Bhagavad Gita', 'Daily Panchang', 'Japa Meditation'];
+  static Future<void> setUserInterests(List<String> list) async =>
+      await _prefs?.setStringList('user_interests', list);
 }

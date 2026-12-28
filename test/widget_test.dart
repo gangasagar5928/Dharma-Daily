@@ -1,5 +1,8 @@
 import 'package:dharma_daily/data/prefs_service.dart';
+import 'package:dharma_daily/screens/bookmarks_screen.dart';
+import 'package:dharma_daily/screens/onboarding_screen.dart';
 import 'package:dharma_daily/screens/sadhana_screen.dart';
+import 'package:dharma_daily/screens/timeline_screen.dart';
 import 'package:dharma_daily/theme.dart';
 import 'package:dharma_daily/widgets/glass_components.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +26,6 @@ void main() {
         darkTheme: AppTheme.darkTheme,
         themeMode: currentTheme,
         home: CelestialBackdrop(
-          animate: false,
           child: SadhanaScreen(
             onThemeChanged: (m) => currentTheme = m,
           ),
@@ -44,5 +46,34 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('mala_bead_count'))).data,
       '1',
     );
+  });
+
+  testWidgets('Onboarding, Timeline, and Bookmarks screens render cleanly',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: OnboardingScreen(onFinished: () {}),
+      ),
+    );
+    expect(find.text('Welcome to Dharma Daily'), findsOneWidget);
+    await tester.tap(find.text('Continue →'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick Your Interests'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: TimelineScreen(date: DateTime(2026, 12, 28)),
+      ),
+    );
+    expect(find.text('DAY TIMELINE'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: BookmarksScreen(),
+      ),
+    );
+    expect(find.text('SAVED SANCTUARY'), findsOneWidget);
   });
 }

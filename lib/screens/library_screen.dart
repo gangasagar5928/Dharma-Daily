@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../data/bookmark_export_service.dart';
 import '../data/data_service.dart';
 import '../data/prefs_service.dart';
 import '../models/devanagari_search.dart';
@@ -9,8 +7,11 @@ import '../models/models.dart';
 import '../models/regional_festival.dart';
 import '../theme.dart';
 import '../widgets/glass_components.dart';
+import 'bookmarks_screen.dart';
 import 'detail_sheets.dart';
 import 'drive_pdf_screen.dart';
+import 'scripture_reader_screen.dart';
+import 'stotra_reader_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -102,21 +103,12 @@ class _LibraryScreenState extends State<LibraryScreen>
         title: const Text('DHARMA LIBRARY'),
         actions: [
           IconButton(
-            icon: Icon(Icons.ios_share_rounded, color: palette.accentGold),
-            tooltip: 'Export Bookmarks JSON',
+            icon: Icon(Icons.bookmarks_outlined, color: palette.accentGold),
+            tooltip: 'Saved Shlokas & Rituals',
             onPressed: () {
-              final jsonOut = BookmarkExportService.exportToJson(
-                verses: PrefsService.bookmarkedVerses,
-                traditions: PrefsService.favoriteTraditions,
-                userRegion: PrefsService.region,
-              );
-              Clipboard.setData(ClipboardData(text: jsonOut));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Exported ${PrefsService.bookmarkedVerses.length} bookmarks JSON to clipboard',
-                  ),
-                ),
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BookmarksScreen()),
               );
             },
           ),
@@ -213,7 +205,12 @@ class _LibraryScreenState extends State<LibraryScreen>
           final ch = PrefsService.getLastReadChapter(lastScripture.id);
           return GlassCard(
             tintColor: palette.accentSaffron,
-            onTap: () => showScriptureSheet(context, lastScripture),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ScriptureReaderScreen(scripture: lastScripture),
+              ),
+            ).then((_) => setState(() {})),
             child: Row(
               children: [
                 Icon(Icons.play_circle_fill,
@@ -252,7 +249,12 @@ class _LibraryScreenState extends State<LibraryScreen>
 
         final s = scriptures[lastScripture != null ? index - 1 : index];
         return GlassCard(
-          onTap: () => showScriptureSheet(context, s),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ScriptureReaderScreen(scripture: s),
+            ),
+          ).then((_) => setState(() {})),
           child: Row(
             children: [
               Container(
@@ -465,7 +467,12 @@ class _LibraryScreenState extends State<LibraryScreen>
         final st = stotras[index];
         return GlassCard(
           tintColor: palette.accentGold,
-          onTap: () => showStotraSheet(context, st),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => StotraReaderScreen(stotra: st),
+            ),
+          ),
           child: Row(
             children: [
               Container(

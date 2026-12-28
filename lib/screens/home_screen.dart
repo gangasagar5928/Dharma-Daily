@@ -8,12 +8,23 @@ import '../services/sadhana_service.dart';
 import '../theme.dart';
 import '../widgets/glass_components.dart';
 import '../widgets/widgets.dart';
+import 'bookmarks_screen.dart';
 import 'detail_sheets.dart';
+import 'onboarding_screen.dart';
+import 'profile_screen.dart';
+import 'share_wisdom_screen.dart';
+import 'timeline_screen.dart';
+import 'updates_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int) onNavigateTab;
+  final ValueChanged<ThemeMode> onThemeChanged;
 
-  const HomeScreen({super.key, required this.onNavigateTab});
+  const HomeScreen({
+    super.key,
+    required this.onNavigateTab,
+    required this.onThemeChanged,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -37,10 +48,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _timeGreeting() {
+    final name = PrefsService.userName;
     final h = DateTime.now().hour;
-    if (h < 12) return 'सुप्रभातम् • Suprabhatam';
-    if (h < 17) return 'शुभ मध्याह्नम् • Midday Dharma';
-    return 'शुभ संध्या • Evening Sandhya';
+    if (h < 12) return 'Suprabhatam, $name';
+    if (h < 17) return 'Midday Dharma, $name';
+    return 'Shubh Sandhya, $name';
   }
 
   String _formatCountdown(Duration rem) {
@@ -74,6 +86,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final pulseKey =
         'pulse_${pulseVerse.number}_${pulseVerse.sanskrit.hashCode}';
     final isBookmarked = PrefsService.isBookmarked(pulseKey);
+    final emblem =
+        kDharmaEmblems[PrefsService.userAvatarIndex % kDharmaEmblems.length];
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -86,11 +100,85 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               TopHeaderBanner(
                 streakCount: streak,
-                greeting: _timeGreeting(),
+                greeting: '${emblem.symbol} ${_timeGreeting()}',
                 onMenuTap: () => Scaffold.of(context).openDrawer(),
                 onSearchTap: () => widget.onNavigateTab(2),
                 onNotificationTap: () => showNotificationSheet(context),
               ),
+
+              // Quick Multi-Screen Navigation Rail
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    GlassPill(
+                      label: 'Day Timeline',
+                      icon: Icons.view_timeline_outlined,
+                      accentColor: palette.accentGold,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TimelineScreen(date: now),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GlassPill(
+                      label: 'Saved (${PrefsService.bookmarkedVerses.length})',
+                      icon: Icons.bookmark_outline_rounded,
+                      accentColor: palette.accentSaffron,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const BookmarksScreen(),
+                        ),
+                      ).then((_) => setState(() {})),
+                    ),
+                    const SizedBox(width: 8),
+                    GlassPill(
+                      label: 'Share Card',
+                      icon: Icons.share_outlined,
+                      accentColor: palette.auspiciousGreen,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ShareWisdomScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GlassPill(
+                      label: 'Profile',
+                      icon: Icons.person_outline_rounded,
+                      accentColor: palette.accentGold,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ProfileScreen(
+                            onThemeChanged: widget.onThemeChanged,
+                          ),
+                        ),
+                      ).then((_) => setState(() {})),
+                    ),
+                    const SizedBox(width: 8),
+                    GlassPill(
+                      label: "What's New",
+                      icon: Icons.new_releases_outlined,
+                      accentColor: palette.accentSaffron,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const UpdatesScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 8),
 
               // Daily Sadhana Retention & Streak Strip
               GlassCard(
@@ -207,6 +295,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Spacer(),
                         IconButton(
                           icon: Icon(
+                            Icons.share_outlined,
+                            size: 18,
+                            color: palette.textSecondary,
+                          ),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ShareWisdomScreen(),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(
                             Icons.copy_rounded,
                             size: 18,
                             color: palette.textSecondary,
@@ -307,7 +408,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-              // Upcoming Festivals
               if (upcomingFestivals.isNotEmpty) ...[
                 const SectionHeader(
                   title: 'Upcoming Festivals',
@@ -331,7 +431,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
 
-              // Featured Tradition
               if (featuredTradition != null) ...[
                 SectionHeader(
                   title: 'Ritual & Science',

@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,89 +15,58 @@ class GlassNavItem {
   });
 }
 
-/// Animated celestial frost backdrop with warm saffron, indigo & rose-lotus orbs.
-class CelestialBackdrop extends StatefulWidget {
+/// Static RepaintBoundary celestial frost backdrop (zero scroll/GPU flicker).
+class CelestialBackdrop extends StatelessWidget {
   final Widget child;
   final bool animate;
 
   const CelestialBackdrop({
     super.key,
     required this.child,
-    this.animate = true,
+    this.animate = false,
   });
-
-  @override
-  State<CelestialBackdrop> createState() => _CelestialBackdropState();
-}
-
-class _CelestialBackdropState extends State<CelestialBackdrop>
-    with SingleTickerProviderStateMixin {
-  AnimationController? _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.animate) {
-      _controller = AnimationController(
-        vsync: this,
-        duration: const Duration(seconds: 22),
-      )..repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.glassPalette(context);
 
-    Widget buildCanvas(double t) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: palette.backgroundGradient,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: palette.backgroundGradient,
+                  ),
+                ),
               ),
-            ),
+              CustomPaint(
+                isComplex: true,
+                willChange: false,
+                painter: _AuroraOrbPainter(palette: palette),
+              ),
+            ],
           ),
-          CustomPaint(
-            painter: _AuroraOrbPainter(palette: palette, progress: t),
-          ),
-          widget.child,
-        ],
-      );
-    }
-
-    if (_controller == null) {
-      return buildCanvas(0.35);
-    }
-
-    return AnimatedBuilder(
-      animation: _controller!,
-      builder: (_, __) => buildCanvas(_controller!.value),
+        ),
+        child,
+      ],
     );
   }
 }
 
 class _AuroraOrbPainter extends CustomPainter {
   final GlassPalette palette;
-  final double progress;
 
-  _AuroraOrbPainter({required this.palette, required this.progress});
+  const _AuroraOrbPainter({required this.palette});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dx = math.sin(progress * math.pi * 2) * 28;
-    final dy = math.cos(progress * math.pi * 2) * 22;
-
     void drawOrb(Offset center, double radius, Color color) {
       final paint = Paint()
         ..shader = RadialGradient(
@@ -108,34 +76,36 @@ class _AuroraOrbPainter extends CustomPainter {
     }
 
     drawOrb(
-      Offset(size.width * 0.18 + dx, size.height * 0.14 + dy),
-      size.width * 0.58,
+      Offset(size.width * 0.18, size.height * 0.14),
+      size.width * 0.60,
       palette.orbPrimary,
     );
     drawOrb(
-      Offset(size.width * 0.86 - dx, size.height * 0.38 - dy * 0.8),
-      size.width * 0.62,
+      Offset(size.width * 0.86, size.height * 0.36),
+      size.width * 0.64,
       palette.orbSecondary,
     );
     drawOrb(
-      Offset(size.width * 0.35 + dx * 0.6, size.height * 0.86 - dy),
-      size.width * 0.55,
+      Offset(size.width * 0.32, size.height * 0.86),
+      size.width * 0.56,
       palette.orbTertiary,
     );
   }
 
   @override
   bool shouldRepaint(covariant _AuroraOrbPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.palette != palette;
+      oldDelegate.palette.isDark != palette.isDark;
 }
 
-/// Frosted glass panel with blur, specular rim border, and optional tap ripple.
+/// Frosted glass panel. Uses flicker-free translucent glass layers in scrollable
+/// lists by default, and optional GPU BackdropFilter blur for stationary chrome.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
   final double borderRadius;
   final double blurSigma;
+  final bool useBlur;
   final Color? tintColor;
   final Color? borderColor;
   final VoidCallback? onTap;
@@ -147,6 +117,7 @@ class GlassCard extends StatelessWidget {
     this.margin,
     this.borderRadius = 22,
     this.blurSigma = 18,
+    this.useBlur = false,
     this.tintColor,
     this.borderColor,
     this.onTap,
@@ -155,12 +126,23 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.glassPalette(context);
+    final baseSurface =
+        palette.isDark ? const Color(0xCC161329) : const Color(0xDCFFFFFF);
     final fillStart = tintColor != null
-        ? tintColor!.withValues(alpha: palette.isDark ? 0.24 : 0.20)
-        : palette.glassFillStart;
+        ? Color.alphaBlend(
+            tintColor!.withValues(alpha: palette.isDark ? 0.16 : 0.11),
+            baseSurface,
+          )
+        : Color.alphaBlend(palette.glassFillStart, baseSurface);
     final fillEnd = tintColor != null
-        ? tintColor!.withValues(alpha: palette.isDark ? 0.08 : 0.08)
-        : palette.glassFillEnd;
+        ? Color.alphaBlend(
+            tintColor!.withValues(alpha: palette.isDark ? 0.06 : 0.04),
+            baseSurface.withValues(alpha: palette.isDark ? 0.78 : 0.82),
+          )
+        : Color.alphaBlend(
+            palette.glassFillEnd,
+            baseSurface.withValues(alpha: palette.isDark ? 0.76 : 0.82),
+          );
     final border = borderColor ?? palette.glassBorder;
 
     Widget inner = Container(
@@ -188,25 +170,31 @@ class GlassCard extends StatelessWidget {
       );
     }
 
+    Widget surface = ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: useBlur
+          ? RepaintBoundary(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                child: inner,
+              ),
+            )
+          : inner,
+    );
+
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: palette.isDark ? 0.34 : 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: palette.isDark ? 0.28 : 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-          child: inner,
-        ),
-      ),
+      child: surface,
     );
   }
 }
@@ -233,7 +221,6 @@ class GlassPill extends StatelessWidget {
 
     return GlassCard(
       borderRadius: 999,
-      blurSigma: 14,
       tintColor: accent,
       borderColor: accent.withValues(alpha: 0.45),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -259,7 +246,7 @@ class GlassPill extends StatelessWidget {
   }
 }
 
-/// Floating frosted pill dock navigation bar.
+/// Floating frosted pill dock navigation bar (stationary RepaintBoundary blur).
 class FloatingGlassNavDock extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -282,7 +269,8 @@ class FloatingGlassNavDock extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: GlassCard(
           borderRadius: 28,
-          blurSigma: 24,
+          blurSigma: 20,
+          useBlur: true,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           child: Row(
             children: List.generate(items.length, (idx) {

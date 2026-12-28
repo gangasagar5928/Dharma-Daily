@@ -3,12 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'data/data_service.dart';
 import 'data/prefs_service.dart';
+import 'screens/bookmarks_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/detail_sheets.dart';
 import 'screens/drive_pdf_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/sadhana_screen.dart';
+import 'screens/share_wisdom_screen.dart';
+import 'screens/timeline_screen.dart';
+import 'screens/updates_screen.dart';
 import 'services/notification_service.dart';
 import 'services/sadhana_service.dart';
 import 'theme.dart';
@@ -85,17 +91,22 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
   bool _isLoading = true;
+  bool _showOnboarding = false;
   late final List<Widget> _screens;
 
   @override
   void initState() {
     super.initState();
     _screens = [
-      HomeScreen(onNavigateTab: _onNavigateTab),
+      HomeScreen(
+        onNavigateTab: _onNavigateTab,
+        onThemeChanged: widget.onThemeChanged,
+      ),
       const CalendarScreen(),
       const LibraryScreen(),
       SadhanaScreen(onThemeChanged: widget.onThemeChanged),
     ];
+    _showOnboarding = !PrefsService.onboardingComplete;
     _loadData();
   }
 
@@ -103,7 +114,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final ds = DataService();
     await ds.loadAllData();
 
-    // Schedule 5-6 hour Verse Time Pulse & daily Sadhana notifications
     final todayPanchang = ds.getPanchangOrCompute(
       DateTime.now(),
       region: PrefsService.region,
@@ -180,6 +190,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       );
     }
 
+    if (_showOnboarding) {
+      return OnboardingScreen(
+        onFinished: () => setState(() => _showOnboarding = false),
+      );
+    }
+
     return CelestialBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -218,21 +234,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   Widget _buildGlassDrawer(BuildContext context, GlassPalette palette) {
     final streak = SadhanaService.getStreakCount();
-    final themeIndex = PrefsService.themeModeIndex;
+    final emblem =
+        kDharmaEmblems[PrefsService.userAvatarIndex % kDharmaEmblems.length];
 
     return Drawer(
       backgroundColor: Colors.transparent,
       child: ClipRRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  palette.backgroundGradient[1].withValues(alpha: 0.90),
-                  palette.backgroundGradient.first.withValues(alpha: 0.95),
+                  palette.backgroundGradient[1].withValues(alpha: 0.92),
+                  palette.backgroundGradient.first.withValues(alpha: 0.96),
                 ],
               ),
               border: Border(
@@ -257,13 +274,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     children: [
                       Row(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Image.asset(
-                              'assets/images/app_logo.png',
-                              width: 48,
-                              height: 48,
-                              fit: BoxFit.cover,
+                          Container(
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: palette.accentGold.withValues(alpha: 0.18),
+                              border: Border.all(color: palette.accentGold),
+                            ),
+                            child: Text(
+                              emblem.symbol,
+                              style: const TextStyle(fontSize: 22),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -272,11 +294,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'DHARMA DAILY',
+                                  PrefsService.userName,
                                   style: GoogleFonts.cinzel(
                                     color: palette.accentGold,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 16,
+                                    fontSize: 17,
                                   ),
                                 ),
                                 Text(
@@ -312,8 +334,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 ),
                 _drawerTile(
                   palette,
+                  icon: Icons.view_timeline_outlined,
+                  title: 'Daily Muhurta Timeline',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TimelineScreen(date: DateTime.now()),
+                      ),
+                    );
+                  },
+                ),
+                _drawerTile(
+                  palette,
                   icon: Icons.calendar_month_outlined,
-                  title: 'Panchang & Choghadiya',
+                  title: 'Panchang Month Grid',
                   onTap: () {
                     Navigator.pop(context);
                     _onNavigateTab(1);
@@ -330,11 +366,39 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 ),
                 _drawerTile(
                   palette,
+                  icon: Icons.bookmarks_outlined,
+                  title: 'Saved Sanctuary',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const BookmarksScreen(),
+                      ),
+                    );
+                  },
+                ),
+                _drawerTile(
+                  palette,
                   icon: Icons.spa_outlined,
                   title: '108 Japa Mala & Sadhana',
                   onTap: () {
                     Navigator.pop(context);
                     _onNavigateTab(3);
+                  },
+                ),
+                _drawerTile(
+                  palette,
+                  icon: Icons.share_outlined,
+                  title: 'Share Dharma Wisdom Card',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ShareWisdomScreen(),
+                      ),
+                    );
                   },
                 ),
                 _drawerTile(
@@ -353,6 +417,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 ),
                 _drawerTile(
                   palette,
+                  icon: Icons.person_outline_rounded,
+                  title: 'Profile, Emblem & Settings',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProfileScreen(
+                          onThemeChanged: widget.onThemeChanged,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                _drawerTile(
+                  palette,
                   icon: Icons.notifications_active_outlined,
                   title: '5–6h Verse Pulse Settings',
                   onTap: () {
@@ -360,46 +440,19 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     showNotificationSheet(context);
                   },
                 ),
-                const Divider(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  child: Text(
-                    'Frost Glass Theme',
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      color: palette.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Wrap(
-                    spacing: 6,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Dark'),
-                        selected: themeIndex == 1,
-                        onSelected: (_) =>
-                            widget.onThemeChanged(ThemeMode.dark),
+                _drawerTile(
+                  palette,
+                  icon: Icons.new_releases_outlined,
+                  title: "What's New in v2.1",
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const UpdatesScreen(),
                       ),
-                      ChoiceChip(
-                        label: const Text('Light'),
-                        selected: themeIndex == 2,
-                        onSelected: (_) =>
-                            widget.onThemeChanged(ThemeMode.light),
-                      ),
-                      ChoiceChip(
-                        label: const Text('System'),
-                        selected: themeIndex == 0,
-                        onSelected: (_) =>
-                            widget.onThemeChanged(ThemeMode.system),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ],
             ),
