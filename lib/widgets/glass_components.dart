@@ -441,28 +441,36 @@ class GlassPill extends StatelessWidget {
     final palette = AppTheme.glassPalette(context);
     final accent = accentColor ?? palette.accentGold;
 
-    return GlassCard(
-      borderRadius: 999,
-      tintColor: accent,
-      borderColor: accent.withValues(alpha: 0.52),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: accent),
-            const SizedBox(width: 6),
-          ],
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: palette.isDark ? Colors.white : accent,
+    return Center(
+      widthFactor: 1.0,
+      heightFactor: 1.0,
+      child: GlassCard(
+        borderRadius: 999,
+        tintColor: accent,
+        borderColor: accent.withValues(alpha: 0.52),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        onTap: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 14, color: accent),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: palette.isDark ? Colors.white : accent,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -302,23 +302,22 @@ class _BackdropPickerSheetState extends State<_BackdropPickerSheet> {
                                     accentColor: opt.accentColor,
                                   ),
                                 ),
-                              if (opt.id == SacredBackdrops.dailyId)
-                                Positioned(
-                                  top: 10,
-                                  left: 10,
-                                  child: GlassPill(
-                                    label: 'Auto Vara',
-                                    icon: Icons.auto_mode_rounded,
-                                    accentColor: palette.accentGold,
-                                  ),
-                                ),
                               Positioned(
                                 left: 12,
                                 right: 12,
                                 bottom: 12,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
+                                    if (opt.id == SacredBackdrops.dailyId) ...[
+                                      GlassPill(
+                                        label: 'Auto Vara',
+                                        icon: Icons.auto_mode_rounded,
+                                        accentColor: palette.accentGold,
+                                      ),
+                                      const SizedBox(height: 6),
+                                    ],
                                     Text(
                                       opt.name,
                                       maxLines: 1,
@@ -361,14 +360,19 @@ class _BackdropPickerSheetState extends State<_BackdropPickerSheet> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Backdrop Glass Overlay Contrast',
-                              style: GoogleFonts.outfit(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: palette.textPrimary,
+                            Expanded(
+                              child: Text(
+                                'Backdrop Glass Overlay Contrast',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: palette.textPrimary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               '${((1 - _dim) * 100).round()}% Vivid',
                               style: GoogleFonts.outfit(

@@ -112,14 +112,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
 
               // Quick Multi-Screen Navigation Rail
-              SizedBox(
-                height: 54,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     GlassPill(
                       label: 'Deity Photo',

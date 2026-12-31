@@ -136,13 +136,64 @@ void main() {
         ),
       );
 
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.tap(find.text('Krishna'));
       await tester.pump();
       expect(PrefsService.selectedBackdropId, 'krishna');
 
+      await PrefsService.setSelectedBackdropId('daily');
       await tester.tap(find.text('Pick Deity'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Sacred Deity Backdrop'), findsOneWidget);
+
+      // Verify Daily Darshan Active badge and Auto Vara badge never overlap
+      final activeRect = tester.getRect(
+        find.ancestor(
+          of: find.text('Active'),
+          matching: find.byType(GlassPill),
+        ),
+      );
+      final autoRect = tester.getRect(
+        find.ancestor(
+          of: find.text('Auto Vara'),
+          matching: find.byType(GlassPill),
+        ),
+      );
+      expect(activeRect.overlaps(autoRect), isFalse);
+
+      // Verify GlassPill maintains natural compact height & horizontal alignment in ListView
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  GlassPill(label: 'Deity Photo', onTap: () {}),
+                  const SizedBox(width: 8),
+                  GlassPill(label: 'Leaderboard', onTap: () {}),
+                  const SizedBox(width: 8),
+                  GlassPill(label: 'Day Timeline', onTap: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final deityRect =
+          tester.getRect(find.widgetWithText(GlassPill, 'Deity Photo'));
+      final boardRect =
+          tester.getRect(find.widgetWithText(GlassPill, 'Leaderboard'));
+      final timelineRect =
+          tester.getRect(find.widgetWithText(GlassPill, 'Day Timeline'));
+      expect(deityRect.center.dy, closeTo(boardRect.center.dy, 0.5));
+      expect(boardRect.center.dy, closeTo(timelineRect.center.dy, 0.5));
+      expect(boardRect.height, lessThan(40));
     });
   });
 }
